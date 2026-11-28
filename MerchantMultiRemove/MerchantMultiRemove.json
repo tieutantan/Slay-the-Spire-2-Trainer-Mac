@@ -1,0 +1,11 @@
+{
+  "id": "MerchantMultiRemove",
+  "name": "Merchant Multi Remove",
+  "author": "Slay the Spire 2 Trainer",
+  "description": "Enable trainer settings for merchant card removal, live gold and per-turn energy in solo runs.",
+  "version": "1.3.2",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "dependencies": []
+}
