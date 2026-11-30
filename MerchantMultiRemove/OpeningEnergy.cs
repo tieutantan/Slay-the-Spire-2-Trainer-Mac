@@ -24,7 +24,7 @@ internal static class OpeningEnergy
         {
             if (RunManager.Instance.IsSolo() &&
                 __instance.PlayerCombatState is { } combat &&
-                ReadSetting() is int energy)
+                ReadSetting(SettingFile) is int energy)
                 CombatSettings.AddOrUpdate(combat, new StrongBox<int>(energy));
         }
     }
@@ -60,11 +60,11 @@ internal static class OpeningEnergy
         }
     }
 
-    private static int? ReadSetting()
+    internal static int? ReadSetting(string settingFile)
     {
         try
         {
-            ReadOnlySpan<char> value = File.ReadAllText(SettingFile).AsSpan().Trim();
+            ReadOnlySpan<char> value = File.ReadAllText(settingFile).AsSpan().Trim();
             return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int energy) &&
                 energy is >= 0 and <= MaximumSetting ? energy : null;
         }

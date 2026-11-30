@@ -31,3 +31,9 @@ Take the first option that fully works:
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
 
+## Before finishing a code task
+
+- Add or update a regression test for each new feature, bug fix, or behavior change.
+- Run `./test.sh` after the final code changes and before reporting completion. Fix any regressions it finds.
+- If the mod tests are blocked by a missing dependency, run `./test.sh --app-only` and report which checks were blocked and why.
+

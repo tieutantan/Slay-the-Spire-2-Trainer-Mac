@@ -47,9 +47,7 @@ internal static class LiveGold
             {
                 var request = File.ReadAllLines(RequestFile);
                 File.Delete(RequestFile);
-                if (player != null && request.Length == 4 && request[0] == session &&
-                    Guid.TryParse(request[1], out _) && int.TryParse(request[2], out int gold) && gold >= 0 &&
-                    long.TryParse(request[3], out long expires) && DateTimeOffset.UtcNow.ToUnixTimeSeconds() <= expires)
+                if (player != null && ParseRequestedGold(request, session, DateTimeOffset.UtcNow.ToUnixTimeSeconds()) is int gold)
                 {
                     player.Gold = gold;
                     acknowledged = request[1];
@@ -70,4 +68,9 @@ internal static class LiveGold
             nextPoll = now + 1000;
         }
     }
+
+    internal static int? ParseRequestedGold(string[] request, string session, long now) =>
+        request.Length == 4 && request[0] == session && Guid.TryParse(request[1], out _) &&
+        int.TryParse(request[2], out int gold) && gold >= 0 &&
+        long.TryParse(request[3], out long expires) && now <= expires ? gold : null;
 }

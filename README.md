@@ -11,3 +11,9 @@ Trong mục **Năng lượng mỗi lượt**, nhập số năng lượng muốn 
 ## Build từ mã nguồn
 
 Cài Xcode Command Line Tools, .NET SDK 9 và game qua Steam. Nếu game ở thư viện Steam khác, đặt biến môi trường STS2_APP trỏ đến SlayTheSpire2.app khi build. Chạy `./build-app.sh` để tạo app cho kiến trúc của máy build. Sau đó mở app trong Finder.
+
+## Chạy test
+
+Chạy `./test.sh` để kiểm tra mã SwiftUI, chạy test cho live gold, năng lượng, công tắc thẻ và cài mod, rồi kiểm tra dữ liệu đầu vào và các điểm móc Harmony của mod. Bộ test mod dùng .NET SDK 9 và DLL của game đã cài. Dùng `STS2_APP` nếu game nằm ở thư viện Steam khác, hoặc `DOTNET` nếu `dotnet` nằm ngoài `PATH`.
+
+Chạy `./test.sh --app-only` nếu chỉ có Xcode Command Line Tools. Test dùng file tạm và không khởi động game. Khi thêm hoặc sửa hành vi, cập nhật test tương ứng rồi chạy lại `./test.sh`.

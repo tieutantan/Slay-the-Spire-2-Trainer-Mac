@@ -2,15 +2,11 @@ import Foundation
 import Observation
 import os
 
-// Build with swiftc Sources/{TrainerFiles,LiveGoldModel}.swift Tests/LiveGoldModelTests.swift.
-@main
-struct LiveGoldModelTests {
+enum LiveGoldModelTests {
     @MainActor
-    static func main() throws {
+    static func run(in folder: URL) throws {
         let files = FileManager.default
-        let folder = files.temporaryDirectory.appending(path: UUID().uuidString)
         try files.createDirectory(at: folder, withIntermediateDirectories: false)
-        defer { try? files.removeItem(at: folder) }
 
         let state = folder.appending(path: "live-state")
         let request = folder.appending(path: "live-request")
@@ -32,6 +28,12 @@ struct LiveGoldModelTests {
         try heartbeat.write(to: state, options: .atomic)
         model.refresh()
         precondition(model.supportsOpeningEnergy && model.supportsMaxCardUpgrade)
+
+        for invalid in ["", "-1", "1.5", "2147483648"] {
+            model.input = invalid
+            model.apply()
+            precondition(model.pending == nil && !files.fileExists(atPath: request.path))
+        }
         model.input = " 0 "
 
         let heartbeatChanges = OSAllocatedUnfairLock(initialState: 0)
@@ -49,6 +51,10 @@ struct LiveGoldModelTests {
         precondition(payload.count == 4 && payload[0] == "run" && payload[2] == "0")
         precondition(UUID(uuidString: payload[1]) != nil && payload[1] == model.pending)
         precondition(Int(payload[3]) != nil)
+        model.input = "100"
+        model.apply()
+        precondition((try? String(contentsOf: request, encoding: .utf8)) == payload.joined(separator: "\n"))
+        model.input = " 0 "
         try files.removeItem(at: request)
 
         let connectionChanges = OSAllocatedUnfairLock(initialState: 0)
@@ -70,5 +76,16 @@ struct LiveGoldModelTests {
         try files.setAttributes([.modificationDate: Date().addingTimeInterval(-10)], ofItemAtPath: state.path)
         model.refresh()
         precondition(model.connection == .offline && model.gold == nil)
+
+        try Data("run\n12".utf8).write(to: state, options: .atomic)
+        model.refresh()
+        precondition(model.connection == .offline)
+
+        try heartbeat.write(to: state, options: .atomic)
+        model.refresh()
+        try files.createDirectory(at: request, withIntermediateDirectories: false)
+        model.input = "20"
+        model.apply()
+        precondition(model.pending == nil && !model.message.isEmpty)
     }
 }
