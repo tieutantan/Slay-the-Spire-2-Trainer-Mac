@@ -1,22 +1,19 @@
 using Environment = System.Environment;
 using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
-using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace MerchantMultiRemove;
 
 internal static class LiveGold
 {
-    private static readonly string Folder = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        "Library", "Application Support", "Slay the Spire 2 Trainer");
-    private static readonly string StateFile = Path.Combine(Folder, "live-state");
-    private static readonly string RequestFile = Path.Combine(Folder, "live-request");
+    private static readonly string StateFile = Path.Combine(TrainerEnvironment.SettingsDirectory, "live-state");
+    private static readonly string TempStateFile = StateFile + ".tmp";
+    private static readonly string RequestFile = Path.Combine(TrainerEnvironment.SettingsDirectory, "live-request");
     private static Player currentPlayer;
     private static string session = "", acknowledged = "";
     private static long nextPoll, nextHeartbeat;
-    private static string published;
+    private static (string Session, int? Gold, string Acknowledged) published;
 
     internal static void Start()
     {
@@ -33,7 +30,7 @@ internal static class LiveGold
         if (now < nextPoll) return;
         nextPoll = now + 200;
         var manager = RunManager.Instance;
-        var player = manager?.IsInProgress == true && manager.NetService?.Type == NetGameType.Singleplayer
+        var player = manager?.IsInProgress == true && manager.IsSolo()
             ? manager.DebugOnlyGetState()?.Players.FirstOrDefault() : null;
         MaxCardUpgrade.SyncExistingCards(player);
 
@@ -59,11 +56,12 @@ internal static class LiveGold
                 }
             }
 
-            string state = $"{session}\n{player?.Gold}\n{acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}";
+            var state = (Session: session, Gold: player?.Gold, Acknowledged: acknowledged);
             if (state == published && now < nextHeartbeat) return;
-            Directory.CreateDirectory(Folder);
-            File.WriteAllText(StateFile + ".tmp", state);
-            File.Move(StateFile + ".tmp", StateFile, true);
+            Directory.CreateDirectory(TrainerEnvironment.SettingsDirectory);
+            File.WriteAllText(TempStateFile,
+                $"{state.Session}\n{state.Gold}\n{state.Acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}");
+            File.Move(TempStateFile, StateFile, true);
             published = state;
             nextHeartbeat = now + 1000;
         }

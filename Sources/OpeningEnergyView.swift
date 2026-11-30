@@ -36,10 +36,7 @@ struct OpeningEnergyView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if needsGameRestart {
-                    Label("Game đang dùng mod cũ. Thoát hẳn rồi mở lại game.", systemImage: "arrow.clockwise")
-                        .font(.system(size: 12))
-                        .foregroundStyle(TrainerPalette.gold)
-                        .fixedSize(horizontal: false, vertical: true)
+                    TrainerRestartNotice()
                 }
             }
             .frame(width: 298)
@@ -51,8 +48,7 @@ struct OpeningEnergyView: View {
 
 @MainActor
 private final class OpeningEnergySetting: ObservableObject {
-    private let setting = FileManager.default.homeDirectoryForCurrentUser
-        .appending(path: "Library/Application Support/Slay the Spire 2 Trainer/opening-energy")
+    private let setting = TrainerFiles.folder.appending(path: "opening-energy")
     private let maxEnergy: Int32 = 999_999_999
 
     @Published var input = "" {
@@ -104,9 +100,8 @@ private final class OpeningEnergySetting: ObservableObject {
     func save() {
         guard canSave else { return }
         do {
-            try FileManager.default.createDirectory(at: setting.deletingLastPathComponent(), withIntermediateDirectories: true)
             let value = energy
-            try Data((value.map { String($0) } ?? "").utf8).write(to: setting, options: .atomic)
+            try TrainerFiles.writeSetting(Data((value.map { String($0) } ?? "").utf8), to: setting)
             savedEnergy = value
             saveError = false
         } catch {

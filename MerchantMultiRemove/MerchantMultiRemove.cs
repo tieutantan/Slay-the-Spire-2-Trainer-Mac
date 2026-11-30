@@ -22,11 +22,10 @@ public static class MerchantRemoval
     }
 
     private static readonly string EnabledFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        "Library", "Application Support", "Slay the Spire 2 Trainer", "merchant-multi-remove.enabled");
+        TrainerEnvironment.SettingsDirectory, "merchant-multi-remove.enabled");
 
     internal static bool EnabledInSolo =>
-        RunManager.Instance.NetService.Type == NetGameType.Singleplayer && File.Exists(EnabledFile);
+        RunManager.Instance.IsSolo() && File.Exists(EnabledFile);
 
     private static bool Prefix(Player player, int goldCost, bool cancelable, ref Task<bool> __result)
     {

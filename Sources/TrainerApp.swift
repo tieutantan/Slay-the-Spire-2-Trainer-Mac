@@ -1,5 +1,8 @@
 import SwiftUI
 
+// Use the State property wrapper on Command Line Tools without the SwiftUI macro plugin.
+private typealias GoldModelState = State<LiveGoldModel>
+
 @main
 struct TrainerApp: App {
     var body: some Scene {
@@ -14,7 +17,9 @@ struct TrainerApp: App {
 
 @MainActor
 struct TrainerView: View {
-    @StateObject private var gold = LiveGoldModel()
+    @GoldModelState private var gold = LiveGoldModel()
+    private static let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
+        .flatMap { NSImage(contentsOf: $0) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -41,8 +46,7 @@ struct TrainerView: View {
 
     private var header: some View {
         HStack(spacing: 16) {
-            if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
-               let icon = NSImage(contentsOf: iconURL) {
+            if let icon = Self.icon {
                 Image(nsImage: icon)
                     .resizable()
                     .frame(width: 68, height: 68)
@@ -84,10 +88,11 @@ struct TrainerView: View {
     }
 
     private var connectionBadge: some View {
-        let tint: Color = gold.gold != nil ? TrainerPalette.mint
-            : gold.connected ? TrainerPalette.gold : TrainerPalette.muted
-        let title = gold.gold != nil ? "Đang trong run"
-            : gold.connected ? "Chờ vào run solo" : "Chưa kết nối"
+        let (title, tint) = switch gold.connection {
+        case .offline: ("Chưa kết nối", TrainerPalette.muted)
+        case .waitingForRun: ("Chờ vào run solo", TrainerPalette.gold)
+        case .inRun: ("Đang trong run", TrainerPalette.mint)
+        }
 
         return Label {
             Text(title)
@@ -141,6 +146,15 @@ struct TrainerPanelHeading: View {
     }
 }
 
+struct TrainerRestartNotice: View {
+    var body: some View {
+        Label("Game đang dùng mod cũ. Thoát hẳn rồi mở lại game.", systemImage: "arrow.clockwise")
+            .font(.system(size: 12))
+            .foregroundStyle(TrainerPalette.gold)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 extension View {
     func trainerPanel() -> some View {
         self
@@ -161,11 +175,14 @@ extension View {
             .foregroundStyle(TrainerPalette.ink)
             .padding(.horizontal, 11)
             .frame(height: 36)
-            .background(TrainerPalette.inset, in: RoundedRectangle(cornerRadius: 8))
+            .trainerInset(cornerRadius: 8, border: focused ? tint : TrainerPalette.border)
+    }
+
+    func trainerInset(cornerRadius: CGFloat, border: Color = TrainerPalette.border) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        return background(TrainerPalette.inset, in: shape)
             .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(focused ? tint : TrainerPalette.border, lineWidth: 1)
-                    .allowsHitTesting(false)
+                shape.strokeBorder(border, lineWidth: 1).allowsHitTesting(false)
             }
     }
 }

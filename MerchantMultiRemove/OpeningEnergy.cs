@@ -1,12 +1,10 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Godot;
-using Environment = System.Environment;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Hooks;
-using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace MerchantMultiRemove;
@@ -16,8 +14,7 @@ internal static class OpeningEnergy
     internal const string Capability = "energy-capacity-refill";
     private const int MaximumSetting = 999_999_999;
     private static readonly string SettingFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        "Library", "Application Support", "Slay the Spire 2 Trainer", "opening-energy");
+        TrainerEnvironment.SettingsDirectory, "opening-energy");
     private static readonly ConditionalWeakTable<PlayerCombatState, StrongBox<int>> CombatSettings = new();
 
     [HarmonyPatch(typeof(Player), nameof(Player.PopulateCombatState))]
@@ -25,7 +22,7 @@ internal static class OpeningEnergy
     {
         private static void Prefix(Player __instance)
         {
-            if (RunManager.Instance?.NetService?.Type == NetGameType.Singleplayer &&
+            if (RunManager.Instance.IsSolo() &&
                 __instance.PlayerCombatState is { } combat &&
                 ReadSetting() is int energy)
                 CombatSettings.AddOrUpdate(combat, new StrongBox<int>(energy));
@@ -67,7 +64,7 @@ internal static class OpeningEnergy
     {
         try
         {
-            string value = File.ReadAllText(SettingFile).Trim();
+            ReadOnlySpan<char> value = File.ReadAllText(SettingFile).AsSpan().Trim();
             return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int energy) &&
                 energy is >= 0 and <= MaximumSetting ? energy : null;
         }

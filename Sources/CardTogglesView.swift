@@ -16,10 +16,7 @@ struct CardTogglesView: View {
                        detail: "Tự nâng thẻ đang có và thẻ mới nhận trong run solo.")
 
             if needsGameRestart && model.enabled.contains(.maxUpgrade) {
-                Label("Game đang dùng mod cũ. Thoát hẳn rồi mở lại game.", systemImage: "arrow.clockwise")
-                    .font(.system(size: 12))
-                    .foregroundStyle(TrainerPalette.gold)
-                    .fixedSize(horizontal: false, vertical: true)
+                TrainerRestartNotice()
             }
 
             if !model.error.isEmpty {
@@ -47,12 +44,7 @@ struct CardTogglesView: View {
             .toggleStyle(.switch)
             .tint(TrainerPalette.lavender)
             .padding(12)
-            .background(TrainerPalette.inset, in: RoundedRectangle(cornerRadius: 11))
-            .overlay {
-                RoundedRectangle(cornerRadius: 11)
-                    .strokeBorder(TrainerPalette.border, lineWidth: 1)
-                    .allowsHitTesting(false)
-            }
+            .trainerInset(cornerRadius: 11)
 
             Text(detail)
                 .font(.system(size: 12))
@@ -70,14 +62,12 @@ private enum CardToggle: String, CaseIterable {
 @MainActor
 private final class CardToggleSettings: ObservableObject {
     private let modName = "MerchantMultiRemove"
-    private let folder = FileManager.default.homeDirectoryForCurrentUser
-        .appending(path: "Library/Application Support/Slay the Spire 2 Trainer")
     @Published private(set) var enabled: Set<CardToggle> = []
     @Published private(set) var error = ""
 
     func reload() {
         enabled = Set(CardToggle.allCases.filter {
-            FileManager.default.fileExists(atPath: folder.appending(path: $0.rawValue).path)
+            FileManager.default.fileExists(atPath: TrainerFiles.folder.appending(path: $0.rawValue).path)
         })
         do {
             try installMod()
@@ -117,12 +107,11 @@ private final class CardToggleSettings: ObservableObject {
 
     func update(_ setting: CardToggle, enabled value: Bool) {
         let files = FileManager.default
-        let enabledFile = folder.appending(path: setting.rawValue)
+        let enabledFile = TrainerFiles.folder.appending(path: setting.rawValue)
         do {
             if value {
                 try installMod()
-                try files.createDirectory(at: folder, withIntermediateDirectories: true)
-                try Data().write(to: enabledFile, options: .atomic)
+                try TrainerFiles.writeSetting(Data(), to: enabledFile)
                 enabled.insert(setting)
             } else {
                 if files.fileExists(atPath: enabledFile.path) {

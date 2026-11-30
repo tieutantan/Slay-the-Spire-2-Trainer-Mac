@@ -2,7 +2,6 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Models;
-using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 
 namespace MerchantMultiRemove;
@@ -11,8 +10,7 @@ internal static class MaxCardUpgrade
 {
     internal const string Capability = "max-card-upgrade";
     private static readonly string EnabledFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-        "Library", "Application Support", "Slay the Spire 2 Trainer", "max-card-upgrade.enabled");
+        TrainerEnvironment.SettingsDirectory, "max-card-upgrade.enabled");
     private static Player upgradedPlayer;
 
     internal static void SyncExistingCards(Player player)
@@ -48,7 +46,7 @@ internal static class MaxCardUpgrade
     {
         private static void Prefix(RunManager __instance)
         {
-            if (__instance.NetService?.Type == NetGameType.Singleplayer)
+            if (__instance.IsSolo())
                 SyncExistingCards(__instance.DebugOnlyGetState()?.Players.FirstOrDefault());
         }
     }
@@ -61,7 +59,7 @@ internal static class MaxCardUpgrade
         {
             var manager = RunManager.Instance;
             if (__0.IsMutable && __0.IsUpgradable &&
-                manager?.NetService?.Type == NetGameType.Singleplayer &&
+                manager.IsSolo() &&
                 manager.DebugOnlyGetState() is { } run &&
                 ReferenceEquals(__0.Owner?.RunState, run) &&
                 File.Exists(EnabledFile))
