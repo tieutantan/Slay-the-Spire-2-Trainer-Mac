@@ -138,9 +138,11 @@ struct TrainerSettingsView: View {
     private func modRow(_ mod: BundledMod) -> some View {
         let status = cards.modStatus(mod)
         let title = mod.title(in: language)
-        let installTitle = status == .installed
-            ? language.text("Cài lại mod", "Reinstall mod")
-            : language.text("Cài mod", "Install mod")
+        let installTitle = switch status {
+        case .installed: language.text("Cài lại mod", "Reinstall mod")
+        case .outdated: language.text("Cập nhật mod", "Update mod")
+        default: language.text("Cài mod", "Install mod")
+        }
         let removeTitle = language.text("Gỡ mod", "Remove mod")
 
         return HStack(spacing: 10) {
@@ -151,18 +153,18 @@ struct TrainerSettingsView: View {
                 if cards.hasGame {
                     Text(status.title(in: language))
                         .font(.system(size: 12))
-                        .foregroundStyle(TrainerPalette.muted)
+                        .foregroundStyle(status == .outdated ? TrainerPalette.gold : TrainerPalette.muted)
                 }
             }
             Spacer()
             Button(installTitle) { cards.installMod(mod) }
-                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 100))
+                .buttonStyle(TrainerActionStyle(tint: status == .outdated ? TrainerPalette.gold : TrainerPalette.mint, width: 108))
                 .accessibilityLabel("\(installTitle) \(title)")
                 .disabled(!cards.hasGame)
             Button(removeTitle) { cards.uninstallMod(mod) }
                 .buttonStyle(TrainerActionStyle(tint: TrainerPalette.error, width: 92))
                 .accessibilityLabel("\(removeTitle) \(title)")
-                .disabled(status != .installed && status != .incomplete)
+                .disabled(status != .installed && status != .incomplete && status != .outdated)
         }
         .padding(10)
         .trainerInset(cornerRadius: 11)

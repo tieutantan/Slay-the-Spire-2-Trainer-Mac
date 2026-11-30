@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using Godot;
 using HarmonyLib;
@@ -7,7 +6,7 @@ using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Runs;
 
-namespace MerchantMultiRemove;
+namespace TanSoloTrainer;
 
 internal static class OpeningEnergy
 {
@@ -60,17 +59,6 @@ internal static class OpeningEnergy
         }
     }
 
-    internal static int? ReadSetting(string settingFile)
-    {
-        try
-        {
-            ReadOnlySpan<char> value = File.ReadAllText(settingFile).AsSpan().Trim();
-            return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out int energy) &&
-                energy is >= 0 and <= MaximumSetting ? energy : null;
-        }
-        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
+    internal static int? ReadSetting(string settingFile) =>
+        TrainerEnvironment.ReadIntSetting(settingFile, 0, MaximumSetting);
 }

@@ -8,15 +8,15 @@ enum CardToggleTests {
         let defaultGame = folder.appending(path: "default/SlayTheSpire2.app")
         let game = folder.appending(path: "other library/SlayTheSpire2.app")
         let mods = game.appending(path: "Contents/MacOS/mods")
-        let merchant = BundledMod.merchantMultiRemove
-        let resource = folder.appending(path: "MerchantMultiRemove")
-        let installed = mods.appending(path: "MerchantMultiRemove")
-        let dll = "MerchantMultiRemove.dll"
-        let manifest = "MerchantMultiRemove.json"
+        let trainerMod = BundledMod.tanSoloTrainer
+        let resource = folder.appending(path: "TanSoloTrainer")
+        let installed = mods.appending(path: "TanSoloTrainer")
+        let dll = "TanSoloTrainer.dll"
+        let manifest = "TanSoloTrainer.json"
         let model = CardToggleSettings(folder: settings, game: defaultGame, resources: folder)
         model.reload()
-        model.installMod(merchant)
-        precondition(!model.hasGame && model.modStatus(merchant) == .gameMissing && model.modError(in: .vietnamese) != nil)
+        model.installMod(trainerMod)
+        precondition(!model.hasGame && model.modStatus(trainerMod) == .gameMissing && model.modError(in: .vietnamese) != nil)
 
         try files.createDirectory(at: mods, withIntermediateDirectories: true)
         let info = try PropertyListSerialization.data(fromPropertyList: [
@@ -36,15 +36,15 @@ enum CardToggleTests {
 
         model.selectGame(game)
         model.selectGame(defaultGame)
-        precondition(model.hasGame && model.modStatus(merchant) == .notInstalled && model.modError(in: .vietnamese) != nil)
+        precondition(model.hasGame && model.modStatus(trainerMod) == .notInstalled && model.modError(in: .vietnamese) != nil)
         precondition(model.game.path == game.path)
-        precondition(model.modStatus(merchant).title(in: .vietnamese) == "Chưa cài")
-        precondition(model.modStatus(merchant).title(in: .english) == "Not installed")
+        precondition(model.modStatus(trainerMod).title(in: .vietnamese) == "Chưa cài")
+        precondition(model.modStatus(trainerMod).title(in: .english) == "Not installed")
         precondition(model.modError(in: .vietnamese) == "Hãy chọn ứng dụng SlayTheSpire2.app của game.")
         precondition(model.modError(in: .english) == "Select the SlayTheSpire2.app game bundle.")
 
-        model.installMod(merchant)
-        precondition(model.modStatus(merchant) == .notInstalled && model.modError(in: .vietnamese) != nil)
+        model.installMod(trainerMod)
+        precondition(model.modStatus(trainerMod) == .notInstalled && model.modError(in: .vietnamese) != nil)
         precondition(!files.fileExists(atPath: installed.path))
         try Data("old manifest".utf8).write(to: resource.appending(path: manifest))
 
@@ -54,30 +54,43 @@ enum CardToggleTests {
         precondition(model.enabled == [.merchantRemoval, .maxUpgrade] && model.error.isEmpty)
         precondition(!files.fileExists(atPath: installed.path))
 
-        model.installMod(merchant)
-        precondition(model.modStatus(merchant) == .installed && model.modError(in: .vietnamese) == nil && model.restartRequired)
+        let legacy = mods.appending(path: "MerchantMultiRemove")
+        try files.createDirectory(at: legacy, withIntermediateDirectories: false)
+        try Data("legacy".utf8).write(to: legacy.appending(path: "MerchantMultiRemove.dll"))
+        try Data("legacy".utf8).write(to: legacy.appending(path: "MerchantMultiRemove.json"))
+
+        model.installMod(trainerMod)
+        precondition(model.modStatus(trainerMod) == .installed && model.modError(in: .vietnamese) == nil && model.restartRequired)
+        precondition(!files.fileExists(atPath: legacy.path))
         precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
         precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("old manifest".utf8))
 
         try Data("updated".utf8).write(to: resource.appending(path: dll))
         try files.removeItem(at: resource.appending(path: manifest))
-        model.installMod(merchant)
-        precondition(model.modStatus(merchant) == .installed && model.modError(in: .vietnamese) != nil)
+        model.installMod(trainerMod)
+        precondition(model.modStatus(trainerMod) == .outdated && model.modError(in: .vietnamese) != nil)
+        precondition(model.modStatus(trainerMod).title(in: .vietnamese) == "Có bản cập nhật")
+        precondition(model.modStatus(trainerMod).title(in: .english) == "Update available")
         precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
         precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("old manifest".utf8))
         try Data("updated manifest".utf8).write(to: resource.appending(path: manifest))
 
+        try files.createDirectory(at: legacy, withIntermediateDirectories: false)
+        try Data("keep".utf8).write(to: legacy.appending(path: "custom.txt"))
         model.reload()
+        precondition(model.modStatus(trainerMod) == .outdated)
         precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
-        model.installMod(merchant)
-        precondition(model.modStatus(merchant) == .installed && model.modError(in: .vietnamese) == nil)
+        model.installMod(trainerMod)
+        precondition(model.modStatus(trainerMod) == .installed && model.modError(in: .vietnamese) == nil)
+        precondition(files.fileExists(atPath: legacy.appending(path: "custom.txt").path))
+        try files.removeItem(at: legacy)
         precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("updated".utf8))
         precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("updated manifest".utf8))
 
         let unexpected = installed.appending(path: "keep.txt")
         try Data().write(to: unexpected)
-        model.uninstallMod(merchant)
-        precondition(model.modStatus(merchant) == .installed && model.modError(in: .vietnamese) != nil)
+        model.uninstallMod(trainerMod)
+        precondition(model.modStatus(trainerMod) == .installed && model.modError(in: .vietnamese) != nil)
         precondition(files.fileExists(atPath: unexpected.path))
         try files.removeItem(at: unexpected)
 
@@ -91,7 +104,7 @@ enum CardToggleTests {
         }
         model.installMod(vietnamese)
         precondition(model.modStatus(vietnamese) == .notInstalled && model.modError(in: .vietnamese) != nil)
-        precondition(model.modStatus(merchant) == .installed && !files.fileExists(atPath: translationInstall.path))
+        precondition(model.modStatus(trainerMod) == .installed && !files.fileExists(atPath: translationInstall.path))
 
         let pck = "VietnameseLanguage.pck"
         try Data(pck.utf8).write(to: translationResource.appending(path: pck))
@@ -111,10 +124,10 @@ enum CardToggleTests {
 
         let reloaded = CardToggleSettings(folder: settings, game: defaultGame, resources: nil)
         reloaded.reload()
-        precondition(reloaded.game.path == game.path && reloaded.modStatus(merchant) == .installed)
+        precondition(reloaded.game.path == game.path && reloaded.modStatus(trainerMod) == .installed)
         precondition(reloaded.modStatus(vietnamese) == .installed)
-        reloaded.uninstallMod(merchant)
-        precondition(reloaded.modStatus(merchant) == .notInstalled && reloaded.modError(in: .vietnamese) == nil && reloaded.restartRequired)
+        reloaded.uninstallMod(trainerMod)
+        precondition(reloaded.modStatus(trainerMod) == .notInstalled && reloaded.modError(in: .vietnamese) == nil && reloaded.restartRequired)
         precondition(reloaded.modStatus(vietnamese) == .installed)
         precondition(!files.fileExists(atPath: installed.path) && files.fileExists(atPath: otherMod.path))
         precondition(reloaded.enabled == [.merchantRemoval, .maxUpgrade])
@@ -123,10 +136,10 @@ enum CardToggleTests {
         precondition(reloaded.enabled == [.maxUpgrade] && reloaded.error.isEmpty)
         precondition(!files.fileExists(atPath: installed.path))
 
-        model.installMod(merchant)
+        model.installMod(trainerMod)
         model.uninstallMod(vietnamese)
         precondition(model.modStatus(vietnamese) == .notInstalled && model.modError(in: .vietnamese) == nil)
         precondition(!files.fileExists(atPath: translationInstall.path) && files.fileExists(atPath: otherMod.path))
-        precondition(model.modStatus(merchant) == .installed)
+        precondition(model.modStatus(trainerMod) == .installed)
     }
 }

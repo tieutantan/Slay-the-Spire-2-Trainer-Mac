@@ -26,8 +26,8 @@ struct TrainerTests {
         print("PASS Trainer languages")
         try LiveGoldModelTests.run(in: folder.appending(path: "gold"))
         print("PASS Live gold")
-        try OpeningEnergyTests.run(in: folder.appending(path: "energy"))
-        print("PASS Energy settings")
+        try NumberSettingTests.run(in: folder.appending(path: "numbers"))
+        print("PASS Numeric settings")
         try CardToggleTests.run(in: folder.appending(path: "cards"))
         print("PASS Card toggles and mod management")
     }

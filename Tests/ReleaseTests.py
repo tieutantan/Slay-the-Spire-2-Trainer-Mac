@@ -28,13 +28,15 @@ class ReleaseTests(unittest.TestCase):
         self.write_zip("1.3.10")
 
     def write_zip(self, version):
-        with ZipFile(release["ARCHIVE"], "w") as archive:
+        archive_path = Path(release["ARCHIVE"])
+        archive_path.parent.mkdir(parents=True, exist_ok=True)
+        with ZipFile(archive_path, "w") as archive:
             archive.writestr(release["INFO_PLIST"], plistlib.dumps({"CFBundleShortVersionString": version}))
 
     def test_publishes_new_version_from_zip(self):
         release["main"]()
         self.publish.assert_called_once_with([
-            "gh", "release", "create", "v1.3.10", "Slay-the-Spire-2-Trainer-Mac.zip",
+            "gh", "release", "create", "v1.3.10", "docs/Slay-the-Spire-2-Trainer-Mac.zip",
             "--repo", "owner/trainer", "--target", "new-commit",
             "--title", "Trainer v1.3.10", "--generate-notes", "--latest",
         ], check=True)

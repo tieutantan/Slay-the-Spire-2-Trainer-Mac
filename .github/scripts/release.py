@@ -5,7 +5,7 @@ import subprocess
 from zipfile import ZipFile
 
 
-ARCHIVE = "Slay-the-Spire-2-Trainer-Mac.zip"
+ARCHIVE = "docs/Slay-the-Spire-2-Trainer-Mac.zip"
 INFO_PLIST = "Slay the Spire 2 Trainer.app/Contents/Info.plist"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 

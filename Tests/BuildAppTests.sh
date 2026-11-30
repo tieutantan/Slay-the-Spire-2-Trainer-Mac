@@ -2,22 +2,22 @@
 set -euo pipefail
 
 fixture="$1"
-mkdir -p "$fixture/MerchantMultiRemove" "$fixture/docs"
+mkdir -p "$fixture/TanSoloTrainer" "$fixture/docs"
 cp -R build-app.sh Resources "$fixture/"
 cp docs/logo.jpeg "$fixture/docs/"
-cp MerchantMultiRemove/MerchantMultiRemove.json "$fixture/MerchantMultiRemove/"
+cp TanSoloTrainer/TanSoloTrainer.json "$fixture/TanSoloTrainer/"
 cd "$fixture"
 
 export app="Slay the Spire 2 Trainer.app"
-export archive="Slay-the-Spire-2-Trainer-Mac.zip"
+export archive="docs/Slay-the-Spire-2-Trainer-Mac.zip"
 mkdir -p "$app/Contents/MacOS"
 echo old > "$app/Contents/MacOS/Trainer"
 echo old > "$archive"
 
 test_dotnet() {
-    local output="$6/bin/MerchantMultiRemove/release"
+    local output="$6/bin/TanSoloTrainer/release"
     mkdir -p "$output"
-    touch "$output/MerchantMultiRemove.dll"
+    touch "$output/TanSoloTrainer.dll"
 }
 swiftc() { echo new > "${!#}"; }
 codesign() {

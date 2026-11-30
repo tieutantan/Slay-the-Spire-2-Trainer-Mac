@@ -3,7 +3,7 @@ using Godot;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Runs;
 
-namespace MerchantMultiRemove;
+namespace TanSoloTrainer;
 
 internal static class LiveGold
 {
@@ -58,7 +58,7 @@ internal static class LiveGold
             if (state == published && now < nextHeartbeat) return;
             Directory.CreateDirectory(TrainerEnvironment.SettingsDirectory);
             File.WriteAllText(TempStateFile,
-                $"{state.Session}\n{state.Gold}\n{state.Acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}");
+                $"{state.Session}\n{state.Gold}\n{state.Acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}\n{RewardCardCount.Capability}");
             File.Move(TempStateFile, StateFile, true);
             published = state;
             nextHeartbeat = now + 1000;

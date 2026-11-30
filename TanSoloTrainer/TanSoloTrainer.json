@@ -1,0 +1,11 @@
+{
+  "id": "TanSoloTrainer",
+  "name": "Tan Solo Trainer",
+  "author": "Tan",
+  "description": "Enable Tan's solo trainer features: live gold, per-turn energy, merchant multi-card removal, max-level cards, and combat reward card counts.",
+  "version": "1.3.3",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "dependencies": []
+}
