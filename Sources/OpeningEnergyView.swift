@@ -29,7 +29,7 @@ struct OpeningEnergyView: View {
                         .trainerAmountField(focused: editingEnergy, tint: TrainerPalette.mint)
                         .onSubmit(model.save)
 
-                    Button(language.text("Lưu", "Save"), action: model.save)
+                    Button(language.applyLabel, action: model.save)
                         .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 74))
                         .disabled(!model.canSave)
                 }

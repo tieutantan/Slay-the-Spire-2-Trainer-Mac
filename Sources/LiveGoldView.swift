@@ -45,7 +45,7 @@ struct LiveGoldView: View {
 
                     Button(action: model.apply) {
                         if model.pending == nil {
-                            Label(language.text("Áp dụng ngay", "Apply now"), systemImage: "arrow.right")
+                            Label(language.applyLabel, systemImage: "arrow.right")
                                 .labelStyle(.titleAndIcon)
                         } else {
                             Text(language.text("Đang gửi…", "Sending…"))

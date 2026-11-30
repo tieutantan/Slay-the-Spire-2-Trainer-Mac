@@ -10,6 +10,8 @@ struct TrainerTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         precondition(TrainerLanguage.allCases.map(\.name) == ["Tiếng Việt", "English"])
+        precondition(TrainerLanguage.allCases.map(\.applyLabel) == ["Áp dụng", "Apply"])
+        precondition(TrainerLanguage.allCases.allSatisfy { $0.supportLabel == "Buy Me a Coffee" })
         let suite = folder.lastPathComponent
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }

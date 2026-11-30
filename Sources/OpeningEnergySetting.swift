@@ -48,8 +48,8 @@ final class OpeningEnergySetting: ObservableObject {
         }
         if let savedEnergy {
             let value = savedEnergy.formatted(.number.locale(language.locale))
-            return language.text("Đã lưu \(value) năng lượng. Xoá số rồi lưu để về mặc định.",
-                                 "Saved \(value) energy. Clear the amount and save to restore the default.")
+            return language.text("Đã lưu \(value) năng lượng. Xoá số rồi bấm \(language.applyLabel) để về mặc định.",
+                                 "Saved \(value) energy. Clear the amount and click \(language.applyLabel) to restore the default.")
         }
         return language.text("Đang dùng mặc định của game.", "Using the game default.")
     }

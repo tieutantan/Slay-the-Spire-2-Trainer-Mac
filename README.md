@@ -1,38 +1,40 @@
-# Slay the Spire 2 Trainer cho macOS
+# Slay the Spire 2 Trainer for macOS
 
-Trainer SwiftUI cho Slay the Spire 2 trên macOS 14 trở lên, hỗ trợ bản Steam. Giao diện có tiếng Việt và tiếng Anh.
+**[Download the lastest Trainer for Mac (.zip)](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/releases/latest/download/Slay-the-Spire-2-Trainer-Mac.zip)**
 
-## Tính năng
+[![Total Trainer downloads](https://img.shields.io/github/downloads/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/Slay-the-Spire-2-Trainer-Mac.zip?displayAssetName=false&label=Total%20Trainer%20downloads)](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/releases)
 
-- Chỉnh gold ngay trong run solo bằng nút **Áp dụng ngay**.
-- Đặt mức năng lượng tối đa rồi bấm **Lưu**. Từ trận solo tiếp theo, năng lượng được nạp đầy mỗi lượt. Xoá ô nhập rồi lưu để dùng lại mặc định của game.
-- Xoá nhiều thẻ ở cửa hàng và tự nâng thẻ lên cấp tối đa trong run solo.
-- Cài, cài lại hoặc gỡ mod gameplay và bản dịch tiếng Việt ngay trong Trainer.
+Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the Spire 2 installed through Steam.
 
-## Build từ mã nguồn
+## Trainer features
 
-Cần Xcode Command Line Tools, .NET SDK 9 và Slay the Spire 2 đã cài qua Steam.
+- **Edit gold** — View your current gold and set a new amount during a solo run.
+- **Energy per turn** — Set your maximum energy and refill it each turn, starting with your next solo combat.
+- **Multi-card removal** — Remove multiple cards at the shop, starting the next time you buy card removal.
+- **Max card level** — Automatically upgrade the cards in your deck and any new cards you obtain to their maximum level.
 
-```sh
-git clone https://github.com/tieutantan/Slay-the-Spire-2-Trainer-Mac.git
-cd Slay-the-Spire-2-Trainer-Mac
-./build-app.sh
-```
+![Trainer window showing gold, card, and energy controls](docs/trainer-english.png)
 
-Script tạo và mở `Slay the Spire 2 Trainer.app`. Nếu game nằm ngoài thư viện Steam mặc định, đặt `STS2_APP` trỏ đến `SlayTheSpire2.app` khi build hoặc chạy test.
+## Install the mods
 
-## Cài và dùng mod
+1. Unzip the downloaded file and open **Slay the Spire 2 Trainer**.
+2. Click the gear icon to open **Settings**. If the Trainer opens in Vietnamese, select **English** under **Ngôn ngữ trainer** to follow the labels below.
+3. Go to **Mod management**. If the Trainer can't find the game, click **Select game…** and choose `SlayTheSpire2.app`. Click **Install mod** next to either or both of these mods.
+   - **Merchant Multi Remove** unlocks all four Trainer features for solo runs.
+   - **Vietnamese Language** adds **Tiếng Việt** as an in-game language option.
+4. If the game is running, quit it completely and reopen it. Enable your installed mods in the game.
 
-1. Mở **Cài đặt → Quản lý mod** trong Trainer và cài mod muốn dùng. Nếu Trainer chưa tìm thấy game, bấm **Chọn game…** và chọn `SlayTheSpire2.app`.
-2. Thoát hẳn game nếu đang mở, sau đó mở lại và bật mod đã cài trong game.
-3. Vào run solo để dùng các tính năng gameplay. Nếu đã cài bản dịch, chọn **Tiếng Việt** trong phần ngôn ngữ của game.
+Start a solo run to use the Trainer features. To play in Vietnamese, select **Tiếng Việt** in the game's language settings.
 
-## Đóng góp
+If macOS blocks the first launch because it can't verify the developer, go to **System Settings → Privacy & Security → Open Anyway**. [Apple Support instructions](https://support.apple.com/en-us/102445).
 
-Báo lỗi qua [GitHub Issues](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-Mac/issues) hoặc gửi pull request. Khi báo lỗi, ghi phiên bản macOS, phiên bản game và các bước tái hiện.
+## Contact
 
-Chạy `./test.sh` trước khi gửi thay đổi mã. Dùng `./test.sh --app-only` nếu chỉ có Xcode Command Line Tools.
+- Discord: `9x1111`
+- Email: [info@tantn.com](mailto:info@tantn.com)
 
-## Giấy phép
+## Support the Trainer
 
-Kho mã hiện chưa có tệp giấy phép cho Trainer.
+Thanks for helping me keep the Trainer up to date!
+
+<a rel="nofollow" href="https://ko-fi.com/tan1111" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="134" height="37"></a>

@@ -14,6 +14,14 @@ enum TrainerLanguage: String, CaseIterable {
         Locale(identifier: rawValue)
     }
 
+    var applyLabel: String {
+        text("Áp dụng", "Apply")
+    }
+
+    var supportLabel: String {
+        "Buy Me a Coffee"
+    }
+
     func text(_ vietnamese: String, _ english: String) -> String {
         self == .vietnamese ? vietnamese : english
     }

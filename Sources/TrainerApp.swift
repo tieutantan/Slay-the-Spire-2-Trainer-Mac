@@ -23,6 +23,7 @@ struct TrainerView: View {
     @StateObject private var cards = CardToggleSettings()
     private static let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
         .flatMap { NSImage(contentsOf: $0) }
+    private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -42,6 +43,8 @@ struct TrainerView: View {
             OpeningEnergyView(language: language, needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
                 .trainerPanel()
                 .fixedSize(horizontal: false, vertical: true)
+
+            supportFooter
         }
         .padding(22)
         .background(TrainerPalette.background)
@@ -52,6 +55,31 @@ struct TrainerView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             cards.reload()
         }
+    }
+
+    private var supportFooter: some View {
+        HStack(spacing: 14) {
+            Text(language.text("Sự ủng hộ của bạn giúp mình tiếp tục cập nhật Trainer.",
+                               "Your support helps me keep the Trainer up to date."))
+                .font(.system(size: 12))
+                .foregroundStyle(TrainerPalette.muted)
+
+            Spacer(minLength: 0)
+
+            Link(destination: URL(string: "https://ko-fi.com/tan1111")!) {
+                Label(language.supportLabel, systemImage: "cup.and.saucer")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(TrainerPalette.gold)
+                    .padding(.horizontal, 14)
+                    .frame(height: 34)
+                    .background(TrainerPalette.gold.opacity(0.08), in: Capsule())
+                    .overlay { Capsule().strokeBorder(TrainerPalette.gold.opacity(0.28)).allowsHitTesting(false) }
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .help(language.text("Mở Ko-fi trong trình duyệt", "Open Ko-fi in your browser"))
+        }
+        .padding(.horizontal, 4)
     }
 
     private var header: some View {
@@ -69,10 +97,19 @@ struct TrainerView: View {
                     .tracking(2)
                     .foregroundStyle(TrainerPalette.lavender)
 
-                Text("Slay the Spire 2")
-                    .font(.system(size: 36, weight: .bold, design: .serif))
-                    .foregroundStyle(TrainerPalette.ink)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Slay the Spire 2")
+                        .font(.system(size: 36, weight: .bold, design: .serif))
+                        .foregroundStyle(TrainerPalette.ink)
+                        .accessibilityAddTraits(.isHeader)
+
+                    if let version = Self.version {
+                        Text("v\(version)")
+                            .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(TrainerPalette.muted)
+                            .accessibilityLabel(language.text("Phiên bản \(version)", "Version \(version)"))
+                    }
+                }
             }
 
             Spacer(minLength: 12)
