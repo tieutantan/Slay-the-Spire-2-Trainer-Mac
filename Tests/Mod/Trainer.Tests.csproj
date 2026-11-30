@@ -5,7 +5,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../MerchantMultiRemove/MerchantMultiRemove.csproj" />
+    <ProjectReference Include="../../TanSoloTrainer/TanSoloTrainer.csproj" />
     <Reference Include="0Harmony" HintPath="$(GameData)/0Harmony.dll" />
+    <Reference Include="sts2" HintPath="$(GameData)/sts2.dll" Private="false" />
   </ItemGroup>
 </Project>

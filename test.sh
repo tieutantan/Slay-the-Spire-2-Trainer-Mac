@@ -16,7 +16,7 @@ bash -n build-app.sh
 bash Tests/BuildAppTests.sh "$staging/build"
 python3 Tests/ReleaseTests.py
 swiftc "${swift_args[@]}" -typecheck Sources/*.swift
-swiftc "${swift_args[@]}" Sources/{TrainerFiles,TrainerLanguage,LiveGoldModel,OpeningEnergySetting,CardToggleSettings}.swift \
+swiftc "${swift_args[@]}" Sources/{TrainerFiles,TrainerLanguage,LiveGoldModel,NumberSetting,CardToggleSettings}.swift \
     Tests/*.swift -o "$staging/app-tests"
 "$staging/app-tests"
 

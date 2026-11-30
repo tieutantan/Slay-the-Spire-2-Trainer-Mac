@@ -25,9 +25,19 @@ struct TrainerView: View {
         .flatMap { NSImage(contentsOf: $0) }
     private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
 
+    private var outdatedMods: [BundledMod] {
+        BundledMod.allCases.filter { cards.modStatus($0) == .outdated }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             header
+
+            if !outdatedMods.isEmpty {
+                outdatedModsBanner
+                    .trainerPanel()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             HStack(alignment: .top, spacing: 16) {
                 LiveGoldView(model: gold, language: language)
@@ -40,7 +50,13 @@ struct TrainerView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            OpeningEnergyView(language: language, needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
+            NumberSettingView(kind: .openingEnergy, symbol: "bolt.fill", tint: TrainerPalette.mint,
+                              language: language, needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
+                .trainerPanel()
+                .fixedSize(horizontal: false, vertical: true)
+
+            NumberSettingView(kind: .rewardCardCount, symbol: "rectangle.stack.fill", tint: TrainerPalette.lavender,
+                              language: language, needsGameRestart: gold.connected && !gold.supportsRewardCardCount)
                 .trainerPanel()
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -54,6 +70,34 @@ struct TrainerView: View {
         .onAppear(perform: cards.reload)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             cards.reload()
+        }
+    }
+
+    private var outdatedModsBanner: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(outdatedMods, id: \.self) { mod in
+                HStack(spacing: 12) {
+                    Label(
+                        language.text("Bản mod \(mod.title(in: language)) trong game đã cũ.",
+                                      "The \(mod.title(in: language)) mod in the game is outdated."),
+                        systemImage: "exclamationmark.triangle.fill"
+                    )
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(TrainerPalette.gold)
+
+                    Spacer()
+
+                    Button(language.text("Cập nhật mod", "Update mod")) { cards.installMod(mod) }
+                        .buttonStyle(TrainerActionStyle(tint: TrainerPalette.gold, width: 118))
+                }
+            }
+
+            if let error = cards.modError(in: language) {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.system(size: 12))
+                    .foregroundStyle(TrainerPalette.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

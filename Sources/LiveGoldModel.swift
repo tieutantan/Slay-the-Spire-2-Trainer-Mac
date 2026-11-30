@@ -36,6 +36,7 @@ final class LiveGoldModel {
     private(set) var connection: Connection = .offline
     private(set) var supportsOpeningEnergy = false
     private(set) var supportsMaxCardUpgrade = false
+    private(set) var supportsRewardCardCount = false
     private(set) var message: Message?
     private(set) var pending: String?
 
@@ -63,10 +64,12 @@ final class LiveGoldModel {
         let nextConnection: Connection = nextGold != nil ? .inRun : (parts == nil ? .offline : .waitingForRun)
         let nextEnergySupport = parts?.dropFirst(3).first == "energy-capacity-refill"
         let nextUpgradeSupport = parts?.dropFirst(4).first == "max-card-upgrade"
+        let nextRewardCardCountSupport = parts?.dropFirst(5).first == "reward-card-count-2"
         if gold != nextGold { gold = nextGold }
         if connection != nextConnection { connection = nextConnection }
         if supportsOpeningEnergy != nextEnergySupport { supportsOpeningEnergy = nextEnergySupport }
         if supportsMaxCardUpgrade != nextUpgradeSupport { supportsMaxCardUpgrade = nextUpgradeSupport }
+        if supportsRewardCardCount != nextRewardCardCountSupport { supportsRewardCardCount = nextRewardCardCountSupport }
 
         if let pending {
             if parts?[2] == pending {

@@ -21,13 +21,13 @@ enum LiveGoldModelTests {
         try Data("run\n12\n".utf8).write(to: state, options: .atomic)
         model.refresh()
         precondition(model.connection == .inRun && model.gold == 12)
-        precondition(!model.supportsOpeningEnergy && !model.supportsMaxCardUpgrade)
+        precondition(!model.supportsOpeningEnergy && !model.supportsMaxCardUpgrade && !model.supportsRewardCardCount)
 
-        let capabilities = "\nenergy-capacity-refill\nmax-card-upgrade"
+        let capabilities = "\nenergy-capacity-refill\nmax-card-upgrade\nreward-card-count-2"
         let heartbeat = Data(("run\n12\n" + capabilities).utf8)
         try heartbeat.write(to: state, options: .atomic)
         model.refresh()
-        precondition(model.supportsOpeningEnergy && model.supportsMaxCardUpgrade)
+        precondition(model.supportsOpeningEnergy && model.supportsMaxCardUpgrade && model.supportsRewardCardCount)
 
         for invalid in ["", "-1", "1.5", "2147483648"] {
             model.input = invalid
@@ -38,7 +38,7 @@ enum LiveGoldModelTests {
 
         let heartbeatChanges = OSAllocatedUnfairLock(initialState: 0)
         withObservationTracking {
-            _ = (model.gold, model.input, model.connection, model.supportsOpeningEnergy, model.supportsMaxCardUpgrade)
+            _ = (model.gold, model.input, model.connection, model.supportsOpeningEnergy, model.supportsMaxCardUpgrade, model.supportsRewardCardCount)
         } onChange: {
             heartbeatChanges.withLock { $0 += 1 }
         }
@@ -61,7 +61,7 @@ enum LiveGoldModelTests {
 
         let connectionChanges = OSAllocatedUnfairLock(initialState: 0)
         withObservationTracking {
-            _ = (model.connection, model.supportsOpeningEnergy, model.supportsMaxCardUpgrade)
+            _ = (model.connection, model.supportsOpeningEnergy, model.supportsMaxCardUpgrade, model.supportsRewardCardCount)
         } onChange: {
             connectionChanges.withLock { $0 += 1 }
         }

@@ -80,8 +80,8 @@ struct LiveGoldView: View {
             return model.connected
                 ? (language.text("Vào một run solo để chỉnh gold.",
                                  "Start a solo run to edit gold."), "info.circle")
-                : (language.text("Mở game và bật mod Merchant Multi Remove. Nếu vừa cài hoặc cập nhật trainer, hãy khởi động lại game.",
-                                 "Open the game and enable Merchant Multi Remove. If you just installed or updated the trainer, restart the game."), "info.circle")
+                : (language.text("Mở game và bật mod Tan Solo Trainer. Nếu vừa cài hoặc cập nhật trainer, hãy khởi động lại game.",
+                                 "Open the game and enable Tan Solo Trainer. If you just installed or updated the trainer, restart the game."), "info.circle")
         }
         return nil
     }

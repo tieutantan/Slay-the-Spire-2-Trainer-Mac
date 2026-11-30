@@ -10,6 +10,7 @@ Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the
 
 - **Edit gold** — View your current gold and set a new amount during a solo run.
 - **Energy per turn** — Set your maximum energy and refill it each turn, starting with your next solo combat.
+- **Reward card choices** — Set how many card choices appear after winning solo Enemy or Elite combats.
 - **Multi-card removal** — Remove multiple cards at the shop, starting the next time you buy card removal.
 - **Max card level** — Automatically upgrade the cards in your deck and any new cards you obtain to their maximum level.
 
@@ -20,11 +21,15 @@ Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the
 1. Unzip the downloaded file and open **Slay the Spire 2 Trainer**.
 2. Click the gear icon to open **Settings**. If the Trainer opens in Vietnamese, select **English** under **Ngôn ngữ trainer** to follow the labels below.
 3. Go to **Mod management**. If the Trainer can't find the game, click **Select game…** and choose `SlayTheSpire2.app`. Click **Install mod** next to either or both of these mods.
-   - **Merchant Multi Remove** unlocks all four Trainer features for solo runs.
+   - **Tan Solo Trainer** unlocks all five Trainer features for solo runs.
    - **Vietnamese Language** adds **Tiếng Việt** as an in-game language option.
 4. If the game is running, quit it completely and reopen it. Enable your installed mods in the game.
 
 Start a solo run to use the Trainer features. To play in Vietnamese, select **Tiếng Việt** in the game's language settings.
+
+## Screenshots
+
+![Slay the Spire 2 running in Vietnamese with 6 reward card choices and edited gold](docs/Screenshot-01.jpeg)
 
 If macOS blocks the first launch because it can't verify the developer, go to **System Settings → Privacy & Security → Open Anyway**. [Apple Support instructions](https://support.apple.com/en-us/102445).
 

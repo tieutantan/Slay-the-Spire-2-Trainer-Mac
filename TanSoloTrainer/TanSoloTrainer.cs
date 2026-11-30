@@ -9,7 +9,7 @@ using MegaCrit.Sts2.Core.Modding;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
 using MegaCrit.Sts2.Core.Runs;
 
-namespace MerchantMultiRemove;
+namespace TanSoloTrainer;
 
 [ModInitializer(nameof(Initialize))]
 [HarmonyPatch(typeof(OneOffSynchronizer), "DoMerchantCardRemoval")]
@@ -18,7 +18,7 @@ public static class MerchantRemoval
     public static void Initialize()
     {
         LiveGold.Start();
-        new Harmony("local.sts2.trainer.merchant-removal").PatchAll(typeof(MerchantRemoval).Assembly);
+        new Harmony("local.sts2.tan-solo-trainer").PatchAll(typeof(MerchantRemoval).Assembly);
     }
 
     private static readonly string EnabledFile = Path.Combine(

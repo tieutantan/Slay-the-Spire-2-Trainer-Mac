@@ -1,36 +1,54 @@
 import SwiftUI
 
 @MainActor
-struct OpeningEnergyView: View {
+struct NumberSettingView: View {
+    let kind: NumberSetting.Kind
+    let symbol: String
+    let tint: Color
     let language: TrainerLanguage
     let needsGameRestart: Bool
 
-    @StateObject private var model = OpeningEnergySetting()
-    @FocusState private var editingEnergy: Bool
+    @StateObject private var model: NumberSetting
+    @FocusState private var editingValue: Bool
+
+    init(
+        kind: NumberSetting.Kind,
+        symbol: String,
+        tint: Color,
+        language: TrainerLanguage,
+        needsGameRestart: Bool
+    ) {
+        self.kind = kind
+        self.symbol = symbol
+        self.tint = tint
+        self.language = language
+        self.needsGameRestart = needsGameRestart
+        _model = StateObject(wrappedValue: NumberSetting(kind: kind))
+    }
 
     var body: some View {
-        let title = language.text("Năng lượng mỗi lượt", "Energy per turn")
+        let title = kind.title(in: language)
         HStack(alignment: .top, spacing: 24) {
             VStack(alignment: .leading, spacing: 8) {
-                TrainerPanelHeading(title: title, symbol: "bolt.fill", tint: TrainerPalette.mint)
+                TrainerPanelHeading(title: title, symbol: symbol, tint: tint)
 
-                Text(language.text("Đặt mức tối đa và nạp đầy mỗi lượt, từ trận solo tiếp theo.",
-                                   "Sets the maximum and refills it every turn, starting next solo combat."))
+                Text(kind.detail(in: language))
                     .font(.system(size: 12))
                     .foregroundStyle(TrainerPalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 10) {
                     TextField(title, text: $model.input,
-                              prompt: Text(language.text("Mặc định của game", "Game default")).foregroundStyle(TrainerPalette.muted))
-                        .focused($editingEnergy)
-                        .trainerAmountField(focused: editingEnergy, tint: TrainerPalette.mint)
+                              prompt: Text(kind.prompt(in: language)).foregroundStyle(TrainerPalette.muted))
+                        .focused($editingValue)
+                        .trainerAmountField(focused: editingValue, tint: tint)
                         .onSubmit(model.save)
 
                     Button(language.applyLabel, action: model.save)
-                        .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 74))
+                        .buttonStyle(TrainerActionStyle(tint: tint, width: 74))
                         .disabled(!model.canSave)
                 }
 
