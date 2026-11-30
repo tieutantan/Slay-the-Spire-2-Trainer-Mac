@@ -5,53 +5,124 @@ enum CardToggleTests {
     static func run(in folder: URL) throws {
         let files = FileManager.default
         let settings = folder.appending(path: "settings")
-        let game = folder.appending(path: "Game.app")
-        let executableDir = game.appending(path: "Contents/MacOS")
+        let defaultGame = folder.appending(path: "default/SlayTheSpire2.app")
+        let game = folder.appending(path: "other library/SlayTheSpire2.app")
+        let mods = game.appending(path: "Contents/MacOS/mods")
+        let merchant = BundledMod.merchantMultiRemove
         let resource = folder.appending(path: "MerchantMultiRemove")
-        let installed = executableDir.appending(path: "mods/MerchantMultiRemove")
+        let installed = mods.appending(path: "MerchantMultiRemove")
         let dll = "MerchantMultiRemove.dll"
         let manifest = "MerchantMultiRemove.json"
-        let model = CardToggleSettings(folder: settings, game: game, resource: resource)
+        let model = CardToggleSettings(folder: settings, game: defaultGame, resources: folder)
         model.reload()
-        precondition(!model.error.isEmpty && !files.fileExists(atPath: installed.path))
+        model.installMod(merchant)
+        precondition(!model.hasGame && model.modStatus(merchant) == .gameMissing && !model.modError.isEmpty)
 
-        try files.createDirectory(at: executableDir, withIntermediateDirectories: true)
+        try files.createDirectory(at: mods, withIntermediateDirectories: true)
+        let info = try PropertyListSerialization.data(fromPropertyList: [
+            "CFBundleIdentifier": "com.megacrit.SlayTheSpire2",
+            "CFBundleExecutable": "Slay the Spire 2",
+            "CFBundlePackageType": "APPL",
+        ], format: .xml, options: 0)
+        try info.write(to: game.appending(path: "Contents/Info.plist"))
+        let executable = game.appending(path: "Contents/MacOS/Slay the Spire 2")
+        try Data().write(to: executable)
+        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: executable.path)
+
         try files.createDirectory(at: resource, withIntermediateDirectories: false)
         try Data("old".utf8).write(to: resource.appending(path: dll))
-        try Data("{}".utf8).write(to: resource.appending(path: manifest))
+        let otherMod = mods.appending(path: "AnotherMod")
+        try files.createDirectory(at: otherMod, withIntermediateDirectories: false)
+
+        model.selectGame(game)
+        model.selectGame(defaultGame)
+        precondition(model.hasGame && model.modStatus(merchant) == .notInstalled && !model.modError.isEmpty)
+        precondition(model.game.path == game.path)
+
+        model.installMod(merchant)
+        precondition(model.modStatus(merchant) == .notInstalled && !model.modError.isEmpty)
+        precondition(!files.fileExists(atPath: installed.path))
+        try Data("old manifest".utf8).write(to: resource.appending(path: manifest))
 
         model.reload()
-        precondition(model.enabled.isEmpty && model.error.isEmpty)
-        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
-        let manifestURL = installed.appending(path: manifest)
-        precondition((try? Data(contentsOf: manifestURL)) == Data("{}".utf8))
-
-        let oldDate = Date(timeIntervalSince1970: 100)
-        try files.setAttributes([.modificationDate: oldDate], ofItemAtPath: manifestURL.path)
-        try Data("updated".utf8).write(to: resource.appending(path: dll))
-        model.reload()
-        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("updated".utf8))
-        let attributes = try files.attributesOfItem(atPath: manifestURL.path)
-        precondition(attributes[.modificationDate] as? Date == oldDate)
-
         model.update(.merchantRemoval, enabled: true)
         model.update(.maxUpgrade, enabled: true)
         precondition(model.enabled == [.merchantRemoval, .maxUpgrade] && model.error.isEmpty)
-        model.update(.merchantRemoval, enabled: false)
-        precondition(model.enabled == [.maxUpgrade])
+        precondition(!files.fileExists(atPath: installed.path))
 
-        let reloaded = CardToggleSettings(folder: settings, game: game, resource: resource)
+        model.installMod(merchant)
+        precondition(model.modStatus(merchant) == .installed && model.modError.isEmpty && model.restartRequired)
+        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
+        precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("old manifest".utf8))
+
+        try Data("updated".utf8).write(to: resource.appending(path: dll))
+        try files.removeItem(at: resource.appending(path: manifest))
+        model.installMod(merchant)
+        precondition(model.modStatus(merchant) == .installed && !model.modError.isEmpty)
+        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
+        precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("old manifest".utf8))
+        try Data("updated manifest".utf8).write(to: resource.appending(path: manifest))
+
+        model.reload()
+        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("old".utf8))
+        model.installMod(merchant)
+        precondition(model.modStatus(merchant) == .installed && model.modError.isEmpty)
+        precondition((try? Data(contentsOf: installed.appending(path: dll))) == Data("updated".utf8))
+        precondition((try? Data(contentsOf: installed.appending(path: manifest))) == Data("updated manifest".utf8))
+
+        let unexpected = installed.appending(path: "keep.txt")
+        try Data().write(to: unexpected)
+        model.uninstallMod(merchant)
+        precondition(model.modStatus(merchant) == .installed && !model.modError.isEmpty)
+        precondition(files.fileExists(atPath: unexpected.path))
+        try files.removeItem(at: unexpected)
+
+        let vietnamese = BundledMod.vietnamese
+        let translationResource = folder.appending(path: "VietnameseLanguage")
+        let translationInstall = mods.appending(path: "VietnameseLanguage")
+        try files.createDirectory(at: translationResource, withIntermediateDirectories: false)
+        let translationFiles = ["VietnameseLanguage.dll", "VietnameseLanguage.json", "VietnameseLanguage.pck"]
+        for name in translationFiles.dropLast() {
+            try Data(name.utf8).write(to: translationResource.appending(path: name))
+        }
+        model.installMod(vietnamese)
+        precondition(model.modStatus(vietnamese) == .notInstalled && !model.modError.isEmpty)
+        precondition(model.modStatus(merchant) == .installed && !files.fileExists(atPath: translationInstall.path))
+
+        let pck = "VietnameseLanguage.pck"
+        try Data(pck.utf8).write(to: translationResource.appending(path: pck))
+        model.installMod(vietnamese)
+        precondition(model.modStatus(vietnamese) == .installed && model.modError.isEmpty)
+        for name in translationFiles {
+            precondition((try? Data(contentsOf: translationInstall.appending(path: name))) == Data(name.utf8))
+        }
+
+        try files.removeItem(at: translationInstall.appending(path: pck))
+        model.reload()
+        precondition(model.modStatus(vietnamese) == .incomplete)
+        try Data("updated translation".utf8).write(to: translationResource.appending(path: pck))
+        model.installMod(vietnamese)
+        precondition(model.modStatus(vietnamese) == .installed && model.modError.isEmpty)
+        precondition((try? Data(contentsOf: translationInstall.appending(path: pck))) == Data("updated translation".utf8))
+
+        let reloaded = CardToggleSettings(folder: settings, game: defaultGame, resources: nil)
+        reloaded.reload()
+        precondition(reloaded.game.path == game.path && reloaded.modStatus(merchant) == .installed)
+        precondition(reloaded.modStatus(vietnamese) == .installed)
+        reloaded.uninstallMod(merchant)
+        precondition(reloaded.modStatus(merchant) == .notInstalled && reloaded.modError.isEmpty && reloaded.restartRequired)
+        precondition(reloaded.modStatus(vietnamese) == .installed)
+        precondition(!files.fileExists(atPath: installed.path) && files.fileExists(atPath: otherMod.path))
+        precondition(reloaded.enabled == [.merchantRemoval, .maxUpgrade])
+        reloaded.update(.merchantRemoval, enabled: false)
         reloaded.reload()
         precondition(reloaded.enabled == [.maxUpgrade] && reloaded.error.isEmpty)
+        precondition(!files.fileExists(atPath: installed.path))
 
-        let missingMod = CardToggleSettings(folder: settings, game: game, resource: nil)
-        missingMod.reload()
-        precondition(missingMod.enabled == [.maxUpgrade] && !missingMod.error.isEmpty)
-        missingMod.update(.merchantRemoval, enabled: true)
-        precondition(missingMod.enabled == [.maxUpgrade] && !missingMod.error.isEmpty)
-        precondition(!files.fileExists(atPath: settings.appending(path: CardToggle.merchantRemoval.rawValue).path))
-        missingMod.update(.maxUpgrade, enabled: false)
-        precondition(missingMod.enabled.isEmpty && missingMod.error.isEmpty)
-        precondition(!files.fileExists(atPath: settings.appending(path: CardToggle.maxUpgrade.rawValue).path))
+        model.installMod(merchant)
+        model.uninstallMod(vietnamese)
+        precondition(model.modStatus(vietnamese) == .notInstalled && model.modError.isEmpty)
+        precondition(!files.fileExists(atPath: translationInstall.path) && files.fileExists(atPath: otherMod.path))
+        precondition(model.modStatus(merchant) == .installed)
     }
 }

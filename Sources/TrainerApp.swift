@@ -1,7 +1,8 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // Use the State property wrapper on Command Line Tools without the SwiftUI macro plugin.
-private typealias GoldModelState = State<LiveGoldModel>
+private typealias TrainerState<Value> = State<Value>
 
 @main
 struct TrainerApp: App {
@@ -17,7 +18,9 @@ struct TrainerApp: App {
 
 @MainActor
 struct TrainerView: View {
-    @GoldModelState private var gold = LiveGoldModel()
+    @TrainerState private var gold = LiveGoldModel()
+    @TrainerState private var modsExpanded = false
+    @StateObject private var cards = CardToggleSettings()
     private static let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
         .flatMap { NSImage(contentsOf: $0) }
 
@@ -30,7 +33,7 @@ struct TrainerView: View {
                     .frame(maxWidth: .infinity)
                     .trainerPanel()
 
-                CardTogglesView(needsGameRestart: gold.connected && !gold.supportsMaxCardUpgrade)
+                CardTogglesView(model: cards, needsGameRestart: gold.connected && !gold.supportsMaxCardUpgrade)
                     .frame(width: 218)
                     .trainerPanel()
             }
@@ -39,9 +42,104 @@ struct TrainerView: View {
             OpeningEnergyView(needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
                 .trainerPanel()
                 .fixedSize(horizontal: false, vertical: true)
+
+            modPanel
+                .trainerPanel()
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(22)
         .background(TrainerPalette.background)
+        .onAppear(perform: cards.reload)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            cards.reload()
+        }
+    }
+
+    private var modPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                modsExpanded.toggle()
+            } label: {
+                TrainerPanelHeading(title: "Quản lý mod", symbol: "shippingbox", tint: TrainerPalette.lavender)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(modsExpanded ? "Đang mở" : "Đang thu gọn")
+
+            if modsExpanded {
+                modControls
+            }
+        }
+    }
+
+    private var modControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Text(cards.hasGame ? (cards.game.path as NSString).abbreviatingWithTildeInPath : ModStatus.gameMissing.rawValue)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(TrainerPalette.muted)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                Button("Chọn game…", action: chooseGame)
+                    .buttonStyle(TrainerActionStyle(tint: TrainerPalette.lavender, width: 100))
+            }
+
+            ForEach(BundledMod.allCases, id: \.self) { mod in
+                modRow(mod)
+            }
+
+            if !cards.modError.isEmpty {
+                Label(cards.modError, systemImage: "exclamationmark.triangle")
+                    .font(.system(size: 12))
+                    .foregroundStyle(TrainerPalette.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if cards.restartRequired {
+                Label("Nếu game đang mở, hãy thoát hẳn rồi mở lại.", systemImage: "arrow.clockwise")
+                    .font(.system(size: 12))
+                    .foregroundStyle(TrainerPalette.gold)
+            }
+        }
+    }
+
+    private func modRow(_ mod: BundledMod) -> some View {
+        let status = cards.modStatus(mod)
+        let installTitle = status == .installed ? "Cài lại mod" : "Cài mod"
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(mod.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(TrainerPalette.ink)
+                if cards.hasGame {
+                    Text(status.rawValue)
+                        .font(.system(size: 12))
+                        .foregroundStyle(TrainerPalette.muted)
+                }
+            }
+            Spacer()
+            Button(installTitle) { cards.installMod(mod) }
+                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 100))
+                .accessibilityLabel("\(installTitle) \(mod.title)")
+                .disabled(!cards.hasGame)
+            Button("Gỡ mod") { cards.uninstallMod(mod) }
+                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.error, width: 84))
+                .accessibilityLabel("Gỡ mod \(mod.title)")
+                .disabled(status != .installed && status != .incomplete)
+        }
+        .padding(10)
+        .trainerInset(cornerRadius: 11)
+    }
+
+    private func chooseGame() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.directoryURL = cards.game.deletingLastPathComponent()
+        panel.message = "Chọn SlayTheSpire2.app trong thư viện Steam của bạn."
+        panel.prompt = "Chọn game"
+        if panel.runModal() == .OK, let game = panel.url {
+            cards.selectGame(game)
+        }
     }
 
     private var header: some View {

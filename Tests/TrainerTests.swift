@@ -13,6 +13,6 @@ struct TrainerTests {
         try OpeningEnergyTests.run(in: folder.appending(path: "energy"))
         print("PASS Energy settings")
         try CardToggleTests.run(in: folder.appending(path: "cards"))
-        print("PASS Card toggles and mod install")
+        print("PASS Card toggles and mod management")
     }
 }

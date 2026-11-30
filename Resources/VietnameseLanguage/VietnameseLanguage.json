@@ -1,0 +1,12 @@
+{
+  "id": "VietnameseLanguage",
+  "name": "Tiếng Việt",
+  "author": "Local translation",
+  "description": "Adds Tiếng Việt as an independent language in Settings. Preserves English and all existing languages.",
+  "version": "1.0.0",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [],
+  "min_game_version": "0.111.1"
+}

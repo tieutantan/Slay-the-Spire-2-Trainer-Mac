@@ -2,9 +2,8 @@ import SwiftUI
 
 @MainActor
 struct CardTogglesView: View {
+    @ObservedObject var model: CardToggleSettings
     let needsGameRestart: Bool
-
-    @StateObject private var model = CardToggleSettings()
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -27,7 +26,6 @@ struct CardTogglesView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onAppear(perform: model.reload)
     }
 
     private func cardToggle(_ title: String, setting: CardToggle, detail: String) -> some View {
