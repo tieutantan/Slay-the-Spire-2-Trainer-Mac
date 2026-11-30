@@ -91,6 +91,7 @@ final class LiveGoldModel: ObservableObject {
     @Published var gold: Int32?
     @Published var connected = false
     @Published private(set) var supportsOpeningEnergy = false
+    @Published private(set) var supportsMaxCardUpgrade = false
     @Published var message = ""
     @Published var pending: String?
     private var session = ""
@@ -107,6 +108,7 @@ final class LiveGoldModel: ObservableObject {
         let freshParts = (modified?.timeIntervalSinceNow ?? -.infinity) > -4 ? parts : nil
         connected = (freshParts?.count ?? 0) >= 3
         supportsOpeningEnergy = freshParts?.dropFirst(3).first == "energy-capacity-refill"
+        supportsMaxCardUpgrade = freshParts?.dropFirst(4).first == "max-card-upgrade"
         let next = connected ? freshParts![0] : ""
         if next != session {
             session = next

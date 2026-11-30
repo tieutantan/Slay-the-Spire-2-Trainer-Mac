@@ -25,7 +25,7 @@ struct TrainerView: View {
                     .frame(maxWidth: .infinity)
                     .trainerPanel()
 
-                MerchantRemovalToggle()
+                CardTogglesView(needsGameRestart: gold.connected && !gold.supportsMaxCardUpgrade)
                     .frame(width: 218)
                     .trainerPanel()
             }

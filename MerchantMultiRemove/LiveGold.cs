@@ -35,6 +35,8 @@ internal static class LiveGold
         var manager = RunManager.Instance;
         var player = manager?.IsInProgress == true && manager.NetService?.Type == NetGameType.Singleplayer
             ? manager.DebugOnlyGetState()?.Players.FirstOrDefault() : null;
+        MaxCardUpgrade.SyncExistingCards(player);
+
         if (!ReferenceEquals(currentPlayer, player))
         {
             currentPlayer = player;
@@ -57,7 +59,7 @@ internal static class LiveGold
                 }
             }
 
-            string state = $"{session}\n{player?.Gold}\n{acknowledged}\n{OpeningEnergy.Capability}";
+            string state = $"{session}\n{player?.Gold}\n{acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}";
             if (state == published && now < nextHeartbeat) return;
             Directory.CreateDirectory(Folder);
             File.WriteAllText(StateFile + ".tmp", state);
