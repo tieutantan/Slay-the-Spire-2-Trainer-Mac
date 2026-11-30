@@ -2,7 +2,7 @@
 
 **[Download the lastest Trainer for Mac (.zip)](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/releases/latest/download/Slay-the-Spire-2-Trainer-Mac.zip)**
 
-[![Total Trainer downloads](https://img.shields.io/github/downloads/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/Slay-the-Spire-2-Trainer-Mac.zip?displayAssetName=false&label=Total%20Trainer%20downloads)](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/releases)
+[![Total Trainer downloads](https://img.shields.io/github/downloads/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/Slay-the-Spire-2-Trainer-Mac.zip?displayAssetName=false&label=Total%20Trainer%20Downloads)](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-for-macOS/releases)
 
 Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the Spire 2 installed through Steam.
 
