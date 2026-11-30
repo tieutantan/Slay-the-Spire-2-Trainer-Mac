@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Use the State property wrapper on Command Line Tools without the SwiftUI macro plugin.
-private typealias TrainerState<Value> = State<Value>
+typealias TrainerState<Value> = State<Value>
 
 @main
 struct TrainerApp: App {

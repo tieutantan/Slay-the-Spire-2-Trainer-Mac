@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 @main
 struct TrainerTests {
@@ -9,6 +10,17 @@ struct TrainerTests {
         defer { try? FileManager.default.removeItem(at: folder) }
 
         precondition(TrainerLanguage.allCases.map(\.name) == ["Tiếng Việt", "English"])
+        let suite = folder.lastPathComponent
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let language = AppStorage(wrappedValue: TrainerLanguage.vietnamese, TrainerLanguage.preferenceKey, store: defaults)
+        precondition(language.wrappedValue == .vietnamese)
+        for option in TrainerLanguage.allCases.reversed() {
+            language.projectedValue.wrappedValue = option
+            precondition(defaults.string(forKey: TrainerLanguage.preferenceKey) == option.rawValue)
+            let restored = AppStorage(wrappedValue: TrainerLanguage.vietnamese, TrainerLanguage.preferenceKey, store: defaults)
+            precondition(restored.wrappedValue == option)
+        }
         print("PASS Trainer languages")
         try LiveGoldModelTests.run(in: folder.appending(path: "gold"))
         print("PASS Live gold")

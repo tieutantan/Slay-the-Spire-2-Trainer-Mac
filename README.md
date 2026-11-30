@@ -1,25 +1,38 @@
 # Slay the Spire 2 Trainer cho macOS
 
-Ứng dụng SwiftUI độc lập cho macOS 14 trở lên, dùng để chỉnh gold, năng lượng mỗi lượt và dịch vụ xoá thẻ trong run solo.
+Trainer SwiftUI cho Slay the Spire 2 trên macOS 14 trở lên, hỗ trợ bản Steam. Giao diện có tiếng Việt và tiếng Anh.
 
-## Cài và gỡ mod
+## Tính năng
 
-Mở **Cài đặt** bằng nút bánh răng ở đầu trainer. Trong **Ngôn ngữ trainer**, chọn **Tiếng Việt** (mặc định) hoặc **English**. Trong **Quản lý mod**, bạn có thể cài, cài lại hoặc gỡ từng mod đi kèm. Nếu Steam lưu game ở nơi khác, bấm **Chọn game…** và chọn `SlayTheSpire2.app`. Trainer ghi nhớ ngôn ngữ và vị trí game đã chọn.
-
-Sau khi cài hoặc gỡ, thoát hẳn game rồi mở lại nếu game đang chạy. Lần đầu cài, bật mod tương ứng trong game. Để dùng bản dịch, chọn **Tiếng Việt** trong phần ngôn ngữ của game. Cài đặt của trainer được giữ lại khi gỡ mod.
-
-## Chỉnh trực tiếp khi đang chơi
-
-Vào run solo, nhập số gold trong trainer và bấm **Áp dụng ngay**. Game cập nhật gold trong bộ nhớ và ghi vào save theo cơ chế lưu của game. Công tắc xoá thẻ hoạt động độc lập với chỉnh gold.
-
-Trong mục **Năng lượng mỗi lượt**, nhập số năng lượng muốn có rồi bấm **Lưu**. Từ trận solo tiếp theo, số đã lưu trở thành mức tối đa và được nạp đầy ở đầu mỗi lượt. Cài đặt được giữ khi đóng trainer. Để dùng lại năng lượng mặc định, xoá số đã nhập rồi bấm **Lưu**.
+- Chỉnh gold ngay trong run solo bằng nút **Áp dụng ngay**.
+- Đặt mức năng lượng tối đa rồi bấm **Lưu**. Từ trận solo tiếp theo, năng lượng được nạp đầy mỗi lượt. Xoá ô nhập rồi lưu để dùng lại mặc định của game.
+- Xoá nhiều thẻ ở cửa hàng và tự nâng thẻ lên cấp tối đa trong run solo.
+- Cài, cài lại hoặc gỡ mod gameplay và bản dịch tiếng Việt ngay trong Trainer.
 
 ## Build từ mã nguồn
 
-Cài Xcode Command Line Tools, .NET SDK 9 và game qua Steam. Nếu game ở thư viện Steam khác, đặt biến môi trường STS2_APP trỏ đến SlayTheSpire2.app khi build. Sau mỗi lần cập nhật dự án, chạy `./build-app.sh`. Khi build và kiểm tra chữ ký thành công, script chờ Trainer cũ thoát hẳn, thay bundle và tự mở bản mới. Nếu build lỗi, Trainer đang chạy vẫn mở.
+Cần Xcode Command Line Tools, .NET SDK 9 và Slay the Spire 2 đã cài qua Steam.
 
-## Chạy test
+```sh
+git clone https://github.com/tieutantan/Slay-the-Spire-2-Trainer-Mac.git
+cd Slay-the-Spire-2-Trainer-Mac
+./build-app.sh
+```
 
-Chạy `./test.sh` để kiểm tra mã SwiftUI, chạy test cho live gold, năng lượng, công tắc thẻ và cài mod, rồi kiểm tra dữ liệu đầu vào và các điểm móc Harmony của mod. Bộ test mod dùng .NET SDK 9 và DLL của game đã cài. Dùng `STS2_APP` nếu game nằm ở thư viện Steam khác, hoặc `DOTNET` nếu `dotnet` nằm ngoài `PATH`.
+Script tạo và mở `Slay the Spire 2 Trainer.app`. Nếu game nằm ngoài thư viện Steam mặc định, đặt `STS2_APP` trỏ đến `SlayTheSpire2.app` khi build hoặc chạy test.
 
-Chạy `./test.sh --app-only` nếu chỉ có Xcode Command Line Tools. Test dùng file tạm và không khởi động game. Khi thêm hoặc sửa hành vi, cập nhật test tương ứng rồi chạy lại `./test.sh`.
+## Cài và dùng mod
+
+1. Mở **Cài đặt → Quản lý mod** trong Trainer và cài mod muốn dùng. Nếu Trainer chưa tìm thấy game, bấm **Chọn game…** và chọn `SlayTheSpire2.app`.
+2. Thoát hẳn game nếu đang mở, sau đó mở lại và bật mod đã cài trong game.
+3. Vào run solo để dùng các tính năng gameplay. Nếu đã cài bản dịch, chọn **Tiếng Việt** trong phần ngôn ngữ của game.
+
+## Đóng góp
+
+Báo lỗi qua [GitHub Issues](https://github.com/tieutantan/Slay-the-Spire-2-Trainer-Mac/issues) hoặc gửi pull request. Khi báo lỗi, ghi phiên bản macOS, phiên bản game và các bước tái hiện.
+
+Chạy `./test.sh` trước khi gửi thay đổi mã. Dùng `./test.sh --app-only` nếu chỉ có Xcode Command Line Tools.
+
+## Giấy phép
+
+Kho mã hiện chưa có tệp giấy phép cho Trainer.

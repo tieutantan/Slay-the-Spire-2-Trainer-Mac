@@ -6,6 +6,7 @@ struct TrainerSettingsView: View {
     @Binding var language: TrainerLanguage
     @ObservedObject var cards: CardToggleSettings
     @Environment(\.dismiss) private var dismiss
+    @TrainerState private var showsLanguageOptions = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -27,14 +28,30 @@ struct TrainerSettingsView: View {
                     .foregroundStyle(TrainerPalette.ink)
                     .accessibilityHidden(true)
                 Spacer()
-                Picker(title, selection: $language) {
-                    ForEach(TrainerLanguage.allCases, id: \.self) { option in
-                        Text(option.name).tag(option)
+                Button {
+                    showsLanguageOptions.toggle()
+                } label: {
+                    HStack {
+                        Text(language.name)
+                            .foregroundStyle(TrainerPalette.ink)
+                        Spacer()
+                        Image(systemName: showsLanguageOptions ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(TrainerPalette.lavender)
+                            .accessibilityHidden(true)
                     }
+                    .font(.system(size: 13, weight: .semibold))
+                    .padding(.horizontal, 11)
+                    .frame(width: 172, height: 36)
+                    .trainerInset(cornerRadius: 8, border: showsLanguageOptions ? TrainerPalette.lavender : TrainerPalette.border)
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .frame(width: 216)
+                .buttonStyle(.plain)
+                .accessibilityLabel(title)
+                .accessibilityValue(language.name)
+                .popover(isPresented: $showsLanguageOptions, arrowEdge: .bottom) {
+                    languageOptions
+                }
             }
             .trainerPanel()
             .fixedSize(horizontal: false, vertical: true)
@@ -46,6 +63,39 @@ struct TrainerSettingsView: View {
         .padding(22)
         .frame(width: 568)
         .background(TrainerPalette.background)
+    }
+
+    private var languageOptions: some View {
+        VStack(spacing: 4) {
+            ForEach(TrainerLanguage.allCases, id: \.self) { option in
+                let selected = option == language
+                Button {
+                    language = option
+                    showsLanguageOptions = false
+                } label: {
+                    HStack {
+                        Text(option.name)
+                        Spacer()
+                        if selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .bold))
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(selected ? TrainerPalette.lavender : TrainerPalette.ink)
+                    .padding(.horizontal, 10)
+                    .frame(height: 32)
+                    .background(TrainerPalette.lavender.opacity(selected ? 0.12 : 0), in: RoundedRectangle(cornerRadius: 6))
+                    .contentShape(RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(5)
+        .frame(width: 172)
+        .background(TrainerPalette.panel)
     }
 
     private var modPanel: some View {
