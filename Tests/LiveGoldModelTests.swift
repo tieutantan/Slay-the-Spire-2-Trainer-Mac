@@ -51,6 +51,8 @@ enum LiveGoldModelTests {
         precondition(payload.count == 4 && payload[0] == "run" && payload[2] == "0")
         precondition(UUID(uuidString: payload[1]) != nil && payload[1] == model.pending)
         precondition(Int(payload[3]) != nil)
+        precondition(model.message?.text(in: .vietnamese) == "Đang gửi tới game…")
+        precondition(model.message?.text(in: .english) == "Sending to the game…")
         model.input = "100"
         model.apply()
         precondition((try? String(contentsOf: request, encoding: .utf8)) == payload.joined(separator: "\n"))
@@ -66,6 +68,7 @@ enum LiveGoldModelTests {
         try Data(("run\n0\n" + payload[1] + capabilities).utf8).write(to: state, options: .atomic)
         model.refresh()
         precondition(model.gold == 0 && model.pending == nil && model.input == " 0 ")
+        precondition(model.message?.text(in: .english) == "The game applied the new gold amount.")
         precondition(connectionChanges.withLock { $0 } == 0, "A gold change notified the header")
 
         model.input = "99"
@@ -86,6 +89,6 @@ enum LiveGoldModelTests {
         try files.createDirectory(at: request, withIntermediateDirectories: false)
         model.input = "20"
         model.apply()
-        precondition(model.pending == nil && !model.message.isEmpty)
+        precondition(model.pending == nil && model.message != nil)
     }
 }

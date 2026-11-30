@@ -21,6 +21,8 @@ enum OpeningEnergyTests {
         precondition((try? String(contentsOf: setting, encoding: .utf8)) == "0")
         model.load()
         precondition(model.input == "0" && !model.canSave && !model.hasFeedbackError)
+        precondition(model.feedback(in: .vietnamese).hasPrefix("Đã lưu 0 năng lượng."))
+        precondition(model.feedback(in: .english).hasPrefix("Saved 0 energy."))
 
         model.input = "999999999"
         model.save()

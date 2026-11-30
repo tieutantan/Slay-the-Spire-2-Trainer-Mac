@@ -1,5 +1,4 @@
 import SwiftUI
-import UniformTypeIdentifiers
 
 // Use the State property wrapper on Command Line Tools without the SwiftUI macro plugin.
 private typealias TrainerState<Value> = State<Value>
@@ -18,8 +17,9 @@ struct TrainerApp: App {
 
 @MainActor
 struct TrainerView: View {
+    @AppStorage(TrainerLanguage.preferenceKey) private var language: TrainerLanguage = .vietnamese
     @TrainerState private var gold = LiveGoldModel()
-    @TrainerState private var modsExpanded = false
+    @TrainerState private var showsSettings = false
     @StateObject private var cards = CardToggleSettings()
     private static let icon = Bundle.main.url(forResource: "AppIcon", withExtension: "icns")
         .flatMap { NSImage(contentsOf: $0) }
@@ -29,116 +29,28 @@ struct TrainerView: View {
             header
 
             HStack(alignment: .top, spacing: 16) {
-                LiveGoldView(model: gold)
+                LiveGoldView(model: gold, language: language)
                     .frame(maxWidth: .infinity)
                     .trainerPanel()
 
-                CardTogglesView(model: cards, needsGameRestart: gold.connected && !gold.supportsMaxCardUpgrade)
+                CardTogglesView(model: cards, language: language, needsGameRestart: gold.connected && !gold.supportsMaxCardUpgrade)
                     .frame(width: 218)
                     .trainerPanel()
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            OpeningEnergyView(needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
-                .trainerPanel()
-                .fixedSize(horizontal: false, vertical: true)
-
-            modPanel
+            OpeningEnergyView(language: language, needsGameRestart: gold.connected && !gold.supportsOpeningEnergy)
                 .trainerPanel()
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(22)
         .background(TrainerPalette.background)
+        .sheet(isPresented: $showsSettings) {
+            TrainerSettingsView(language: $language, cards: cards)
+        }
         .onAppear(perform: cards.reload)
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             cards.reload()
-        }
-    }
-
-    private var modPanel: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button {
-                modsExpanded.toggle()
-            } label: {
-                TrainerPanelHeading(title: "Quản lý mod", symbol: "shippingbox", tint: TrainerPalette.lavender)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityValue(modsExpanded ? "Đang mở" : "Đang thu gọn")
-
-            if modsExpanded {
-                modControls
-            }
-        }
-    }
-
-    private var modControls: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 12) {
-                Text(cards.hasGame ? (cards.game.path as NSString).abbreviatingWithTildeInPath : ModStatus.gameMissing.rawValue)
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(TrainerPalette.muted)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Spacer()
-                Button("Chọn game…", action: chooseGame)
-                    .buttonStyle(TrainerActionStyle(tint: TrainerPalette.lavender, width: 100))
-            }
-
-            ForEach(BundledMod.allCases, id: \.self) { mod in
-                modRow(mod)
-            }
-
-            if !cards.modError.isEmpty {
-                Label(cards.modError, systemImage: "exclamationmark.triangle")
-                    .font(.system(size: 12))
-                    .foregroundStyle(TrainerPalette.error)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if cards.restartRequired {
-                Label("Nếu game đang mở, hãy thoát hẳn rồi mở lại.", systemImage: "arrow.clockwise")
-                    .font(.system(size: 12))
-                    .foregroundStyle(TrainerPalette.gold)
-            }
-        }
-    }
-
-    private func modRow(_ mod: BundledMod) -> some View {
-        let status = cards.modStatus(mod)
-        let installTitle = status == .installed ? "Cài lại mod" : "Cài mod"
-        return HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(mod.title)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(TrainerPalette.ink)
-                if cards.hasGame {
-                    Text(status.rawValue)
-                        .font(.system(size: 12))
-                        .foregroundStyle(TrainerPalette.muted)
-                }
-            }
-            Spacer()
-            Button(installTitle) { cards.installMod(mod) }
-                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 100))
-                .accessibilityLabel("\(installTitle) \(mod.title)")
-                .disabled(!cards.hasGame)
-            Button("Gỡ mod") { cards.uninstallMod(mod) }
-                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.error, width: 84))
-                .accessibilityLabel("Gỡ mod \(mod.title)")
-                .disabled(status != .installed && status != .incomplete)
-        }
-        .padding(10)
-        .trainerInset(cornerRadius: 11)
-    }
-
-    private func chooseGame() {
-        let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.applicationBundle]
-        panel.directoryURL = cards.game.deletingLastPathComponent()
-        panel.message = "Chọn SlayTheSpire2.app trong thư viện Steam của bạn."
-        panel.prompt = "Chọn game"
-        if panel.runModal() == .OK, let game = panel.url {
-            cards.selectGame(game)
         }
     }
 
@@ -152,7 +64,7 @@ struct TrainerView: View {
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text("TRAINER  /  RUN SOLO")
+                Text(language.text("TRAINER  /  CHƠI SOLO", "TRAINER  /  SOLO RUN"))
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(TrainerPalette.lavender)
@@ -165,6 +77,20 @@ struct TrainerView: View {
 
             Spacer(minLength: 12)
             connectionBadge
+
+            Button {
+                showsSettings = true
+            } label: {
+                Label(language.text("Cài đặt", "Settings"), systemImage: "gearshape")
+                    .labelStyle(.iconOnly)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(TrainerPalette.lavender)
+                    .frame(width: 36, height: 36)
+                    .trainerInset(cornerRadius: 9)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(language.text("Cài đặt", "Settings"))
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 21)
@@ -187,9 +113,9 @@ struct TrainerView: View {
 
     private var connectionBadge: some View {
         let (title, tint) = switch gold.connection {
-        case .offline: ("Chưa kết nối", TrainerPalette.muted)
-        case .waitingForRun: ("Chờ vào run solo", TrainerPalette.gold)
-        case .inRun: ("Đang trong run", TrainerPalette.mint)
+        case .offline: (language.text("Chưa kết nối", "Disconnected"), TrainerPalette.muted)
+        case .waitingForRun: (language.text("Chờ vào run solo", "Waiting for a solo run"), TrainerPalette.gold)
+        case .inRun: (language.text("Đang trong run", "In a run"), TrainerPalette.mint)
         }
 
         return Label {
@@ -204,7 +130,7 @@ struct TrainerView: View {
         .padding(.vertical, 7)
         .background(tint.opacity(0.10), in: Capsule())
         .overlay { Capsule().strokeBorder(tint.opacity(0.23), lineWidth: 1) }
-        .accessibilityLabel("Trạng thái game: \(title)")
+        .accessibilityLabel(language.text("Trạng thái game: \(title)", "Game status: \(title)"))
     }
 }
 
@@ -245,8 +171,14 @@ struct TrainerPanelHeading: View {
 }
 
 struct TrainerRestartNotice: View {
+    let language: TrainerLanguage
+
     var body: some View {
-        Label("Game đang dùng mod cũ. Thoát hẳn rồi mở lại game.", systemImage: "arrow.clockwise")
+        Label(
+            language.text("Game đang dùng mod cũ. Thoát hẳn rồi mở lại game.",
+                          "The game is using an older mod. Quit and reopen the game."),
+            systemImage: "arrow.clockwise"
+        )
             .font(.system(size: 12))
             .foregroundStyle(TrainerPalette.gold)
             .fixedSize(horizontal: false, vertical: true)

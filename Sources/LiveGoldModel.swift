@@ -8,6 +8,25 @@ final class LiveGoldModel {
         case offline, waitingForRun, inRun
     }
 
+    enum Message {
+        case sending, applied, timedOut
+        case failure(Error)
+
+        func text(in language: TrainerLanguage) -> String {
+            switch self {
+            case .sending:
+                language.text("Đang gửi tới game…", "Sending to the game…")
+            case .applied:
+                language.text("Game đã áp dụng gold.", "The game applied the new gold amount.")
+            case .timedOut:
+                language.text("Chưa nhận được xác nhận. Kiểm tra số gold hiện tại trước khi thử lại.",
+                              "No confirmation received. Check your current gold before retrying.")
+            case .failure(let error):
+                language.text("Không gửi được yêu cầu.", "Could not send the request.") + " " + error.localizedDescription
+            }
+        }
+    }
+
     private let folder: URL
     @ObservationIgnored private var session = ""
     @ObservationIgnored private var deadline = Date.distantPast
@@ -17,7 +36,7 @@ final class LiveGoldModel {
     private(set) var connection: Connection = .offline
     private(set) var supportsOpeningEnergy = false
     private(set) var supportsMaxCardUpgrade = false
-    private(set) var message = ""
+    private(set) var message: Message?
     private(set) var pending: String?
 
     init(folder: URL = TrainerFiles.folder) {
@@ -37,7 +56,7 @@ final class LiveGoldModel {
         if nextSession != session {
             session = nextSession
             input = ""
-            message = ""
+            message = nil
         }
 
         let nextGold = parts.flatMap { Int32($0[1]) }
@@ -51,10 +70,10 @@ final class LiveGoldModel {
 
         if let pending {
             if parts?[2] == pending {
-                message = "Game đã áp dụng gold."
+                message = .applied
                 self.pending = nil
             } else if Date() > deadline {
-                message = "Chưa nhận được xác nhận. Kiểm tra số gold hiện tại trước khi thử lại."
+                message = .timedOut
                 self.pending = nil
             }
         }
@@ -79,9 +98,9 @@ final class LiveGoldModel {
         do {
             try Data(request.utf8).write(to: folder.appending(path: "live-request"), options: .atomic)
             pending = id
-            message = "Đang gửi tới game…"
+            message = .sending
         } catch {
-            message = error.localizedDescription
+            message = .failure(error)
         }
     }
 }

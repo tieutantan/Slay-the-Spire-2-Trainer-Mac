@@ -10,10 +10,10 @@ enum BundledMod: String, CaseIterable {
     case merchantMultiRemove = "MerchantMultiRemove"
     case vietnamese = "VietnameseLanguage"
 
-    var title: String {
+    func title(in language: TrainerLanguage) -> String {
         switch self {
         case .merchantMultiRemove: "Merchant Multi Remove"
-        case .vietnamese: "Tiếng Việt"
+        case .vietnamese: language.text("Tiếng Việt", "Vietnamese Language")
         }
     }
 
@@ -23,20 +23,44 @@ enum BundledMod: String, CaseIterable {
     }
 }
 
-enum ModStatus: String {
-    case gameMissing = "Chưa tìm thấy game"
-    case notInstalled = "Chưa cài"
-    case incomplete = "Bản cài thiếu tệp"
-    case installed = "Đã cài"
+enum ModStatus {
+    case gameMissing, notInstalled, incomplete, installed
+
+    func title(in language: TrainerLanguage) -> String {
+        switch self {
+        case .gameMissing: language.text("Chưa tìm thấy game", "Game not found")
+        case .notInstalled: language.text("Chưa cài", "Not installed")
+        case .incomplete: language.text("Bản cài thiếu tệp", "Missing files")
+        case .installed: language.text("Đã cài", "Installed")
+        }
+    }
 }
 
 @MainActor
 final class CardToggleSettings: ObservableObject {
+    private enum ModError: Error {
+        case invalidGame
+        case missingResources
+        case unexpectedFiles(String)
+
+        func text(in language: TrainerLanguage) -> String {
+            switch self {
+            case .invalidGame:
+                language.text("Hãy chọn ứng dụng SlayTheSpire2.app của game.", "Select the SlayTheSpire2.app game bundle.")
+            case .missingResources:
+                language.text("Không tìm thấy mod đi kèm trainer.", "The bundled mod could not be found.")
+            case .unexpectedFiles(let folder):
+                language.text("Thư mục \(folder) có dữ liệu ngoài bản cài của trainer.",
+                              "The \(folder) folder contains files outside the trainer's installation.")
+            }
+        }
+    }
+
     private let folder: URL
     private let resources: URL?
     @Published private(set) var game: URL
     @Published private var modStatuses: [BundledMod: ModStatus] = [:]
-    @Published private(set) var modError = ""
+    @Published private var modFailure: (mod: BundledMod?, error: Error)?
     @Published private(set) var restartRequired = false
     @Published private(set) var enabled: Set<CardToggle> = []
     @Published private(set) var error = ""
@@ -73,9 +97,9 @@ final class CardToggleSettings: ObservableObject {
                 self.game = game
                 restartRequired = false
             }
-            modError = ""
+            modFailure = nil
         } catch {
-            modError = error.localizedDescription
+            modFailure = (nil, error)
         }
         refreshModStatus()
     }
@@ -84,12 +108,21 @@ final class CardToggleSettings: ObservableObject {
         modStatuses[mod, default: .gameMissing]
     }
 
+    func modError(in language: TrainerLanguage) -> String? {
+        guard let modFailure else { return nil }
+        let detail = (modFailure.error as? ModError)?.text(in: language) ?? modFailure.error.localizedDescription
+        if let mod = modFailure.mod {
+            return "\(mod.title(in: language)) – \(detail)"
+        }
+        return detail
+    }
+
     func installMod(_ mod: BundledMod) {
         let files = FileManager.default
         do {
             try validateGame(game)
             guard let resource = resources?.appending(path: mod.rawValue) else {
-                throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey: "Không tìm thấy mod đi kèm trainer."])
+                throw ModError.missingResources
             }
             let destination = modsDirectory.appending(path: mod.rawValue)
             let existing = try existingMod(mod, at: destination)
@@ -105,9 +138,9 @@ final class CardToggleSettings: ObservableObject {
                 try files.moveItem(at: staged, to: destination)
             }
             restartRequired = true
-            modError = ""
+            modFailure = nil
         } catch {
-            modError = "\(mod.title) – \(error.localizedDescription)"
+            modFailure = (mod, error)
         }
         refreshModStatus()
     }
@@ -120,9 +153,9 @@ final class CardToggleSettings: ObservableObject {
                 try FileManager.default.removeItem(at: destination)
                 restartRequired = true
             }
-            modError = ""
+            modFailure = nil
         } catch {
-            modError = "\(mod.title) – \(error.localizedDescription)"
+            modFailure = (mod, error)
         }
         refreshModStatus()
     }
@@ -149,7 +182,7 @@ final class CardToggleSettings: ObservableObject {
         guard let bundle = Bundle(url: game), bundle.bundleIdentifier == "com.megacrit.SlayTheSpire2",
               let executable = bundle.executableURL,
               FileManager.default.isExecutableFile(atPath: executable.path) else {
-            throw CocoaError(.fileNoSuchFile, userInfo: [NSLocalizedDescriptionKey: "Hãy chọn ứng dụng SlayTheSpire2.app của game."])
+            throw ModError.invalidGame
         }
     }
 
@@ -167,7 +200,7 @@ final class CardToggleSettings: ObservableObject {
                   (modFiles.contains($0.lastPathComponent) || $0.lastPathComponent == ".DS_Store") &&
                       (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
               }) else {
-            throw CocoaError(.fileWriteFileExists, userInfo: [NSLocalizedDescriptionKey: "Thư mục \(mod.rawValue) có dữ liệu ngoài bản cài của trainer."])
+            throw ModError.unexpectedFiles(mod.rawValue)
         }
         return true
     }

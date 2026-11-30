@@ -3,23 +3,28 @@ import SwiftUI
 @MainActor
 struct CardTogglesView: View {
     @ObservedObject var model: CardToggleSettings
+    let language: TrainerLanguage
     let needsGameRestart: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TrainerPanelHeading(title: "Thẻ bài", symbol: "rectangle.on.rectangle", tint: TrainerPalette.lavender)
+            TrainerPanelHeading(title: language.text("Thẻ bài", "Cards"),
+                                symbol: "rectangle.on.rectangle", tint: TrainerPalette.lavender)
 
-            cardToggle("Xoá nhiều thẻ", setting: .merchantRemoval,
-                       detail: "Áp dụng từ lần mua dịch vụ xoá thẻ tiếp theo trong run solo.")
-            cardToggle("Thẻ cấp tối đa", setting: .maxUpgrade,
-                       detail: "Tự nâng thẻ đang có và thẻ mới nhận trong run solo.")
+            cardToggle(language.text("Xoá nhiều thẻ", "Multi-card removal"), setting: .merchantRemoval,
+                       detail: language.text("Áp dụng từ lần mua dịch vụ xoá thẻ tiếp theo trong run solo.",
+                                             "Applies the next time you buy card removal in a solo run."))
+            cardToggle(language.text("Thẻ cấp tối đa", "Max card level"), setting: .maxUpgrade,
+                       detail: language.text("Tự nâng thẻ đang có và thẻ mới nhận trong run solo.",
+                                             "Maxes out current cards and new cards in a solo run."))
 
             if needsGameRestart && model.enabled.contains(.maxUpgrade) {
-                TrainerRestartNotice()
+                TrainerRestartNotice(language: language)
             }
 
             if !model.error.isEmpty {
-                Label(model.error, systemImage: "exclamationmark.triangle")
+                Label(language.text("Không lưu được cài đặt thẻ bài.", "Could not save card settings.") + " " + model.error,
+                      systemImage: "exclamationmark.triangle")
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(TrainerPalette.error)
                     .fixedSize(horizontal: false, vertical: true)

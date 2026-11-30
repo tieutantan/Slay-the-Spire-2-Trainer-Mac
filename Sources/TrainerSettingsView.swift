@@ -1,0 +1,132 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+@MainActor
+struct TrainerSettingsView: View {
+    @Binding var language: TrainerLanguage
+    @ObservedObject var cards: CardToggleSettings
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text(language.text("Cài đặt", "Settings"))
+                    .font(.title2.bold())
+                    .foregroundStyle(TrainerPalette.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button(language.text("Xong", "Done")) { dismiss() }
+                    .buttonStyle(TrainerActionStyle(tint: TrainerPalette.lavender, width: 74))
+                    .keyboardShortcut(.cancelAction)
+            }
+
+            HStack {
+                let title = language.text("Ngôn ngữ trainer", "Trainer language")
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(TrainerPalette.ink)
+                    .accessibilityHidden(true)
+                Spacer()
+                Picker(title, selection: $language) {
+                    ForEach(TrainerLanguage.allCases, id: \.self) { option in
+                        Text(option.name).tag(option)
+                    }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .frame(width: 216)
+            }
+            .trainerPanel()
+            .fixedSize(horizontal: false, vertical: true)
+
+            modPanel
+                .trainerPanel()
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(22)
+        .frame(width: 568)
+        .background(TrainerPalette.background)
+    }
+
+    private var modPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TrainerPanelHeading(title: language.text("Quản lý mod", "Mod management"),
+                                symbol: "shippingbox", tint: TrainerPalette.lavender)
+
+            HStack(spacing: 12) {
+                Text(cards.hasGame
+                     ? (cards.game.path as NSString).abbreviatingWithTildeInPath
+                     : ModStatus.gameMissing.title(in: language))
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(TrainerPalette.muted)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Spacer()
+                Button(language.text("Chọn game…", "Select game…"), action: chooseGame)
+                    .buttonStyle(TrainerActionStyle(tint: TrainerPalette.lavender, width: 100))
+            }
+
+            ForEach(BundledMod.allCases, id: \.self) { mod in
+                modRow(mod)
+            }
+
+            if let error = cards.modError(in: language) {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.system(size: 12))
+                    .foregroundStyle(TrainerPalette.error)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if cards.restartRequired {
+                Label(language.text("Nếu game đang mở, hãy thoát hẳn rồi mở lại.",
+                                    "If the game is running, quit and reopen it."),
+                      systemImage: "arrow.clockwise")
+                    .font(.system(size: 12))
+                    .foregroundStyle(TrainerPalette.gold)
+            }
+        }
+    }
+
+    private func modRow(_ mod: BundledMod) -> some View {
+        let status = cards.modStatus(mod)
+        let title = mod.title(in: language)
+        let installTitle = status == .installed
+            ? language.text("Cài lại mod", "Reinstall mod")
+            : language.text("Cài mod", "Install mod")
+        let removeTitle = language.text("Gỡ mod", "Remove mod")
+
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(TrainerPalette.ink)
+                if cards.hasGame {
+                    Text(status.title(in: language))
+                        .font(.system(size: 12))
+                        .foregroundStyle(TrainerPalette.muted)
+                }
+            }
+            Spacer()
+            Button(installTitle) { cards.installMod(mod) }
+                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.mint, width: 100))
+                .accessibilityLabel("\(installTitle) \(title)")
+                .disabled(!cards.hasGame)
+            Button(removeTitle) { cards.uninstallMod(mod) }
+                .buttonStyle(TrainerActionStyle(tint: TrainerPalette.error, width: 92))
+                .accessibilityLabel("\(removeTitle) \(title)")
+                .disabled(status != .installed && status != .incomplete)
+        }
+        .padding(10)
+        .trainerInset(cornerRadius: 11)
+    }
+
+    private func chooseGame() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.directoryURL = cards.game.deletingLastPathComponent()
+        panel.message = language.text("Chọn SlayTheSpire2.app trong thư viện Steam của bạn.",
+                                      "Select SlayTheSpire2.app in your Steam library.")
+        panel.prompt = language.text("Chọn game", "Select game")
+        if panel.runModal() == .OK, let game = panel.url {
+            cards.selectGame(game)
+        }
+    }
+}

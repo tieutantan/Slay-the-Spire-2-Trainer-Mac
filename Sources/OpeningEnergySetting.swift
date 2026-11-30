@@ -38,17 +38,20 @@ final class OpeningEnergySetting: ObservableObject {
         saveError || !validInput
     }
 
-    var feedback: String {
+    func feedback(in language: TrainerLanguage) -> String {
         if saveError {
-            return "Không lưu được cài đặt. Hãy thử lại."
+            return language.text("Không lưu được cài đặt. Hãy thử lại.", "Could not save the setting. Try again.")
         }
         if !validInput {
-            return "Nhập số nguyên từ 0 đến \(maxEnergy.formatted())."
+            let limit = maxEnergy.formatted(.number.locale(language.locale))
+            return language.text("Nhập số nguyên từ 0 đến \(limit).", "Enter a whole number from 0 to \(limit).")
         }
         if let savedEnergy {
-            return "Đã lưu \(savedEnergy.formatted()) năng lượng. Xoá số rồi lưu để về mặc định."
+            let value = savedEnergy.formatted(.number.locale(language.locale))
+            return language.text("Đã lưu \(value) năng lượng. Xoá số rồi lưu để về mặc định.",
+                                 "Saved \(value) energy. Clear the amount and save to restore the default.")
         }
-        return "Đang dùng mặc định của game."
+        return language.text("Đang dùng mặc định của game.", "Using the game default.")
     }
 
     func load() {

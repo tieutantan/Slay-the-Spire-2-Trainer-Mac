@@ -4,7 +4,7 @@
 
 ## Cài và gỡ mod
 
-Mở **Quản lý mod** ở cuối trainer để cài, cài lại hoặc gỡ từng mod. Trainer đã đóng gói sẵn **Merchant Multi Remove** và **Tiếng Việt**. Nếu Steam lưu game ở nơi khác, bấm **Chọn game…** và chọn `SlayTheSpire2.app`. Trainer ghi nhớ vị trí đã chọn.
+Mở **Cài đặt** bằng nút bánh răng ở đầu trainer. Trong **Ngôn ngữ trainer**, chọn **Tiếng Việt** (mặc định) hoặc **English**. Trong **Quản lý mod**, bạn có thể cài, cài lại hoặc gỡ từng mod đi kèm. Nếu Steam lưu game ở nơi khác, bấm **Chọn game…** và chọn `SlayTheSpire2.app`. Trainer ghi nhớ ngôn ngữ và vị trí game đã chọn.
 
 Sau khi cài hoặc gỡ, thoát hẳn game rồi mở lại nếu game đang chạy. Lần đầu cài, bật mod tương ứng trong game. Để dùng bản dịch, chọn **Tiếng Việt** trong phần ngôn ngữ của game. Cài đặt của trainer được giữ lại khi gỡ mod.
 
@@ -16,7 +16,7 @@ Trong mục **Năng lượng mỗi lượt**, nhập số năng lượng muốn 
 
 ## Build từ mã nguồn
 
-Cài Xcode Command Line Tools, .NET SDK 9 và game qua Steam. Nếu game ở thư viện Steam khác, đặt biến môi trường STS2_APP trỏ đến SlayTheSpire2.app khi build. Chạy `./build-app.sh` để tạo app cho kiến trúc của máy build. Sau đó mở app trong Finder.
+Cài Xcode Command Line Tools, .NET SDK 9 và game qua Steam. Nếu game ở thư viện Steam khác, đặt biến môi trường STS2_APP trỏ đến SlayTheSpire2.app khi build. Sau mỗi lần cập nhật dự án, chạy `./build-app.sh`. Khi build và kiểm tra chữ ký thành công, script chờ Trainer cũ thoát hẳn, thay bundle và tự mở bản mới. Nếu build lỗi, Trainer đang chạy vẫn mở.
 
 ## Chạy test
 

@@ -13,8 +13,9 @@ arch="$(uname -m)"
 swift_args=(-target "$arch-apple-macos14.0" -module-cache-path "$PWD/.swift-module-cache")
 
 bash -n build-app.sh
+bash Tests/BuildAppTests.sh "$staging/build"
 swiftc "${swift_args[@]}" -typecheck Sources/*.swift
-swiftc "${swift_args[@]}" Sources/{TrainerFiles,LiveGoldModel,OpeningEnergySetting,CardToggleSettings}.swift \
+swiftc "${swift_args[@]}" Sources/{TrainerFiles,TrainerLanguage,LiveGoldModel,OpeningEnergySetting,CardToggleSettings}.swift \
     Tests/*.swift -o "$staging/app-tests"
 "$staging/app-tests"
 

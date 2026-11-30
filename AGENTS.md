@@ -36,4 +36,5 @@ Never cut: validation at trust boundaries, error handling that prevents data los
 - Add or update a regression test for each new feature, bug fix, or behavior change.
 - Run `./test.sh` after the final code changes and before reporting completion. Fix any regressions it finds.
 - If the mod tests are blocked by a missing dependency, run `./test.sh --app-only` and report which checks were blocked and why.
+- After changing the project, run `./build-app.sh` to build, quit the running Trainer, and open the new app.
 

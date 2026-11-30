@@ -8,6 +8,8 @@ struct TrainerTests {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
         defer { try? FileManager.default.removeItem(at: folder) }
 
+        precondition(TrainerLanguage.allCases.map(\.name) == ["Tiếng Việt", "English"])
+        print("PASS Trainer languages")
         try LiveGoldModelTests.run(in: folder.appending(path: "gold"))
         print("PASS Live gold")
         try OpeningEnergyTests.run(in: folder.appending(path: "energy"))
