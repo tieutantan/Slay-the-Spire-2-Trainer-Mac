@@ -1,7 +1,5 @@
 using System.Runtime.CompilerServices;
-using Godot;
 using HarmonyLib;
-using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Runs;
@@ -29,33 +27,12 @@ internal static class OpeningEnergy
     }
 
     [HarmonyPatch(typeof(Hook), nameof(Hook.ModifyMaxEnergy))]
-    private static class SetMaxEnergy
+    private static class SetBaseEnergy
     {
-        private static void Postfix(Player __1, ref decimal __result)
+        private static void Prefix(Player __1, ref decimal __2)
         {
             if (__1.PlayerCombatState is { } combat && CombatSettings.TryGetValue(combat, out var setting))
-                __result = setting.Value;
-        }
-    }
-
-    [HarmonyPatch(typeof(PlayerCombatState), nameof(PlayerCombatState.Phase), MethodType.Setter)]
-    private static class RefillBeforePlay
-    {
-        private static void Prefix(PlayerCombatState __instance, PlayerTurnPhase __0)
-        {
-            if (__0 != PlayerTurnPhase.Play || __instance.Phase != PlayerTurnPhase.AutoPrePlay ||
-                !CombatSettings.TryGetValue(__instance, out var setting))
-                return;
-
-            // Set the exact pool after automatic turn-start effects and before manual play.
-            decimal difference = (decimal)setting.Value - __instance.Energy;
-            if (difference > 0)
-                __instance.GainEnergy(difference);
-            else if (difference < 0)
-                __instance.LoseEnergy(-difference);
-
-            if (__instance.TurnNumber == 1)
-                GD.Print($"[Slay the Spire 2 Trainer] Opening energy: {__instance.Energy}/{__instance.MaxEnergy}");
+                __2 = setting.Value;
         }
     }
 

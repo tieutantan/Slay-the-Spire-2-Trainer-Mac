@@ -33,8 +33,8 @@ final class NumberSetting: ObservableObject {
         func detail(in language: TrainerLanguage) -> String {
             switch self {
             case .openingEnergy:
-                language.text("Đặt mức tối đa và nạp đầy mỗi lượt, từ trận solo tiếp theo.",
-                              "Sets the maximum and refills it every turn, starting next solo combat.")
+                language.text("Đặt năng lượng cơ bản mỗi lượt từ trận solo tiếp theo. Hiệu ứng từ lá bài và vật phẩm vẫn được áp dụng.",
+                              "Sets base energy per turn starting next solo combat. Card and item effects still apply.")
             case .rewardCardCount:
                 language.text("Đặt tổng số lá bài hiện để chọn sau khi thắng Kẻ địch hoặc Tinh anh solo.",
                               "Sets total card choices shown after winning solo Enemy or Elite combats.")

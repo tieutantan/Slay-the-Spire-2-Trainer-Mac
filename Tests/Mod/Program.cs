@@ -108,10 +108,16 @@ static void CheckHarmonyPatches()
         "AddInternal", "CreateForReward", "DoMerchantCardRemoval",
         "GenerateRewardsFor", "Launch", "ModifyMaxEnergy", "ModifyRewards",
         "OnCardRemovalUsed", "PopulateCombatState", "RefreshOptions",
-        "get_DefaultFocusedControl", "set_Phase",
+        "get_DefaultFocusedControl",
     ];
     foreach (string name in expected)
         Require(patched.Contains(name), $"Missing Harmony patch for {name}");
+    var energyHooks = Harmony.GetPatchInfo(typeof(Hook).GetMethod(nameof(Hook.ModifyMaxEnergy))!);
+    Require(energyHooks.Prefixes.Any(p => p.owner == harmony.Id) &&
+            !energyHooks.Postfixes.Any(p => p.owner == harmony.Id),
+        "Set base energy before game modifiers are applied");
+    Require(!harmony.GetPatchedMethods().Contains(typeof(PlayerCombatState).GetProperty("Phase")!.SetMethod),
+        "Preserve energy gained or spent during automatic turn-start effects");
     RuntimeHelpers.RunClassConstructor(typeof(RewardCardCount).TypeHandle);
     RuntimeHelpers.RunClassConstructor(typeof(RepeatMerchantRemoval).TypeHandle);
     RuntimeHelpers.RunClassConstructor(typeof(RewardCardCount.ApplyRoomRewardCount).TypeHandle);

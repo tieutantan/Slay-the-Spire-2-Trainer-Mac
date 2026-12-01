@@ -9,7 +9,7 @@ Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the
 ## Trainer features
 
 - **Edit gold** — View your current gold and set a new amount during a solo run.
-- **Energy per turn** — Set your maximum energy and refill it each turn, starting with your next solo combat.
+- **Energy per turn** — Set your base energy per turn starting with your next solo combat. Card and item effects still apply.
 - **Reward card choices** — Set how many card choices appear after winning solo Enemy or Elite combats.
 - **Multi-card removal** — Remove multiple cards at the shop, starting the next time you buy card removal.
 - **Max card level** — Automatically upgrade the cards in your deck and any new cards you obtain to their maximum level.
