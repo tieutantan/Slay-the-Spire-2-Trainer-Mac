@@ -5,11 +5,13 @@ import Foundation
 final class NumberSetting: ObservableObject {
     enum Kind {
         case openingEnergy
+        case starsPerTurn
         case rewardCardCount
 
         var fileName: String {
             switch self {
             case .openingEnergy: "opening-energy"
+            case .starsPerTurn: "stars-per-turn"
             case .rewardCardCount: "reward-card-count"
             }
         }
@@ -17,6 +19,7 @@ final class NumberSetting: ObservableObject {
         var range: ClosedRange<Int32> {
             switch self {
             case .openingEnergy: 0...999_999_999
+            case .starsPerTurn: 0...999
             case .rewardCardCount: 1...999
             }
         }
@@ -25,6 +28,8 @@ final class NumberSetting: ObservableObject {
             switch self {
             case .openingEnergy:
                 language.text("Năng lượng mỗi lượt", "Energy per turn")
+            case .starsPerTurn:
+                language.text("Sao mỗi lượt", "Stars per turn")
             case .rewardCardCount:
                 language.text("Số lá bài chọn sau trận", "Reward card choices")
             }
@@ -35,6 +40,9 @@ final class NumberSetting: ObservableObject {
             case .openingEnergy:
                 language.text("Đặt năng lượng cơ bản mỗi lượt từ trận solo tiếp theo. Hiệu ứng từ lá bài và vật phẩm vẫn được áp dụng.",
                               "Sets base energy per turn starting next solo combat. Card and item effects still apply.")
+            case .starsPerTurn:
+                language.text("Đặt số sao cơ bản đầu mỗi lượt solo của The Regent. Hiệu ứng lá bài và vật phẩm sau đó được tính trên số sao này.",
+                              "Sets base stars at the start of each solo Regent turn, before turn-start card and item effects.")
             case .rewardCardCount:
                 language.text("Đặt tổng số lá bài hiện để chọn sau khi thắng Kẻ địch hoặc Tinh anh solo.",
                               "Sets total card choices shown after winning solo Enemy or Elite combats.")
@@ -43,7 +51,7 @@ final class NumberSetting: ObservableObject {
 
         func prompt(in language: TrainerLanguage) -> String {
             switch self {
-            case .openingEnergy:
+            case .openingEnergy, .starsPerTurn:
                 language.text("Mặc định của game", "Game default")
             case .rewardCardCount:
                 language.text("Mặc định (3 lá)", "Default (3 cards)")
@@ -57,6 +65,8 @@ final class NumberSetting: ObservableObject {
                     "Đã lưu \(value) năng lượng. Xoá số rồi bấm \(language.applyLabel) để về mặc định.",
                     "Saved \(value) energy. Clear the amount and click \(language.applyLabel) to restore the default."
                 )
+            case .starsPerTurn:
+                return language.text("Đã lưu \(value) sao mỗi lượt.", "Saved \(value) \(rawValue == 1 ? "star" : "stars") per turn.")
             case .rewardCardCount:
                 let unit = rawValue == 1 ? "card choice" : "card choices"
                 return language.text(
@@ -68,7 +78,7 @@ final class NumberSetting: ObservableObject {
 
         func defaultFeedback(in language: TrainerLanguage) -> String {
             switch self {
-            case .openingEnergy:
+            case .openingEnergy, .starsPerTurn:
                 language.text("Đang dùng mặc định của game.", "Using the game default.")
             case .rewardCardCount:
                 language.text("Đang dùng mặc định của game (3 lá).", "Using the game default (3 cards).")

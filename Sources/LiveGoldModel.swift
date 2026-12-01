@@ -34,6 +34,7 @@ final class LiveGoldModel {
     var input = ""
     private(set) var gold: Int32?
     private(set) var connection: Connection = .offline
+    private(set) var supportsStarsPerTurn = false
     private(set) var supportsOpeningEnergy = false
     private(set) var supportsMaxCardUpgrade = false
     private(set) var supportsRewardCardCount = false
@@ -65,6 +66,8 @@ final class LiveGoldModel {
         let nextEnergySupport = parts?.dropFirst(3).first == "energy-capacity-refill"
         let nextUpgradeSupport = parts?.dropFirst(4).first == "max-card-upgrade"
         let nextRewardCardCountSupport = parts?.dropFirst(5).first == "reward-card-count-2"
+        let nextStarsSupport = parts?.dropFirst(6).first == "base-stars-per-turn"
+        if supportsStarsPerTurn != nextStarsSupport { supportsStarsPerTurn = nextStarsSupport }
         if gold != nextGold { gold = nextGold }
         if connection != nextConnection { connection = nextConnection }
         if supportsOpeningEnergy != nextEnergySupport { supportsOpeningEnergy = nextEnergySupport }

@@ -105,13 +105,30 @@ static void CheckHarmonyPatches()
     harmony.PatchAll(typeof(MerchantRemoval).Assembly);
     var patched = harmony.GetPatchedMethods().Select(method => method.Name).ToHashSet();
     string[] expected = [
-        "AddInternal", "CreateForReward", "DoMerchantCardRemoval",
+        "AddInternal", "BeforeTurnStart", "CreateForReward", "DoMerchantCardRemoval",
         "GenerateRewardsFor", "Launch", "ModifyMaxEnergy", "ModifyRewards",
         "OnCardRemovalUsed", "PopulateCombatState", "RefreshOptions",
         "get_DefaultFocusedControl",
     ];
     foreach (string name in expected)
         Require(patched.Contains(name), $"Missing Harmony patch for {name}");
+    var starHooks = Harmony.GetPatchInfo(typeof(MegaCrit.Sts2.Core.Entities.Creatures.Creature)
+        .GetMethod("BeforeTurnStart")!);
+    Require(starHooks.Prefixes.Any(p => p.owner == harmony.Id) && !patched.Contains("AfterPlayerTurnStart"),
+        "Set the star balance before turn effects and leave later card and relic changes intact");
+    var combat = (PlayerCombatState)RuntimeHelpers.GetUninitializedObject(typeof(PlayerCombatState));
+    // Stand in for the scene-dependent history and UI notifications in the game setter.
+    harmony.Patch(typeof(PlayerCombatState).GetProperty("Stars")!.GetSetMethod(true)!,
+        prefix: new HarmonyMethod(typeof(StarTestStubs), nameof(StarTestStubs.SetBalance)));
+    combat.GainStars(3);
+    StarsPerTurn.SetBase(combat, 5);
+    Require(combat.Stars == 5, "Replace the existing stars with the configured base");
+    combat.GainStars(2);
+    Require(combat.Stars == 7, "Turn effects modify the new base");
+    StarsPerTurn.SetBase(combat, 5);
+    Require(combat.Stars == 5, "Reset surplus stars on the next turn");
+    StarsPerTurn.SetBase(combat, 0);
+    Require(combat.Stars == 0, "Zero is an explicit base");
     var energyHooks = Harmony.GetPatchInfo(typeof(Hook).GetMethod(nameof(Hook.ModifyMaxEnergy))!);
     Require(energyHooks.Prefixes.Any(p => p.owner == harmony.Id) &&
             !energyHooks.Postfixes.Any(p => p.owner == harmony.Id),
@@ -257,6 +274,15 @@ static void Require(bool condition, string message)
 {
     if (!condition)
         throw new InvalidOperationException(message);
+}
+
+static class StarTestStubs
+{
+    public static bool SetBalance(int __0, ref int ____stars)
+    {
+        ____stars = __0;
+        return false;
+    }
 }
 
 static class RewardTestStubs

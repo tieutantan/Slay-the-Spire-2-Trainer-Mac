@@ -58,7 +58,7 @@ internal static class LiveGold
             if (state == published && now < nextHeartbeat) return;
             Directory.CreateDirectory(TrainerEnvironment.SettingsDirectory);
             File.WriteAllText(TempStateFile,
-                $"{state.Session}\n{state.Gold}\n{state.Acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}\n{RewardCardCount.Capability}");
+                $"{state.Session}\n{state.Gold}\n{state.Acknowledged}\n{OpeningEnergy.Capability}\n{MaxCardUpgrade.Capability}\n{RewardCardCount.Capability}\n{StarsPerTurn.Capability}");
             File.Move(TempStateFile, StateFile, true);
             published = state;
             nextHeartbeat = now + 1000;

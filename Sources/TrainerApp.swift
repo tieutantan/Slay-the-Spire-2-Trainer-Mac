@@ -55,6 +55,11 @@ struct TrainerView: View {
                 .trainerPanel()
                 .fixedSize(horizontal: false, vertical: true)
 
+            NumberSettingView(kind: .starsPerTurn, symbol: "star.fill", tint: TrainerPalette.gold,
+                              language: language, needsGameRestart: gold.connected && !gold.supportsStarsPerTurn)
+                .trainerPanel()
+                .fixedSize(horizontal: false, vertical: true)
+
             NumberSettingView(kind: .rewardCardCount, symbol: "rectangle.stack.fill", tint: TrainerPalette.lavender,
                               language: language, needsGameRestart: gold.connected && !gold.supportsRewardCardCount)
                 .trainerPanel()

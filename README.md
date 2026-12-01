@@ -9,6 +9,7 @@ Requires a Mac with Apple silicon (M1 or later), macOS 14 or later, and Slay the
 ## Trainer features
 
 - **Edit gold** — View your current gold and set a new amount during a solo run.
+- **Stars per turn** — Set the base to 0–999 stars at the start of each solo Regent turn. Card and item effects then apply to that amount. Clear the field to restore the game default.
 - **Energy per turn** — Set your base energy per turn starting with your next solo combat. Card and item effects still apply.
 - **Reward card choices** — Set how many card choices appear after winning solo Enemy or Elite combats.
 - **Multi-card removal** — Remove multiple cards at the shop, starting the next time you buy card removal.

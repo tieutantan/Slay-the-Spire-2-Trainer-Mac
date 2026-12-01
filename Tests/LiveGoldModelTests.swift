@@ -21,13 +21,13 @@ enum LiveGoldModelTests {
         try Data("run\n12\n".utf8).write(to: state, options: .atomic)
         model.refresh()
         precondition(model.connection == .inRun && model.gold == 12)
-        precondition(!model.supportsOpeningEnergy && !model.supportsMaxCardUpgrade && !model.supportsRewardCardCount)
+        precondition(!model.supportsOpeningEnergy && !model.supportsMaxCardUpgrade && !model.supportsRewardCardCount && !model.supportsStarsPerTurn)
 
-        let capabilities = "\nenergy-capacity-refill\nmax-card-upgrade\nreward-card-count-2"
+        let capabilities = "\nenergy-capacity-refill\nmax-card-upgrade\nreward-card-count-2\nbase-stars-per-turn"
         let heartbeat = Data(("run\n12\n" + capabilities).utf8)
         try heartbeat.write(to: state, options: .atomic)
         model.refresh()
-        precondition(model.supportsOpeningEnergy && model.supportsMaxCardUpgrade && model.supportsRewardCardCount)
+        precondition(model.supportsOpeningEnergy && model.supportsMaxCardUpgrade && model.supportsRewardCardCount && model.supportsStarsPerTurn)
 
         for invalid in ["", "-1", "1.5", "2147483648"] {
             model.input = invalid

@@ -4,6 +4,16 @@ enum NumberSettingTests {
     @MainActor
     static func run(in folder: URL) throws {
         try runOpeningEnergy(in: folder.appending(path: "energy"))
+        let stars = NumberSetting(kind: .starsPerTurn, folder: folder)
+        stars.input = "1000"
+        precondition(!stars.canSave && stars.hasFeedbackError)
+        stars.input = "999"
+        stars.save()
+        precondition((try? String(contentsOf: folder.appending(path: "stars-per-turn"), encoding: .utf8)) == "999")
+        stars.input = ""
+        stars.save()
+        stars.load()
+        precondition(stars.input.isEmpty && !stars.canSave)
         try runRewardCardCount(in: folder.appending(path: "reward-cards"))
     }
 
